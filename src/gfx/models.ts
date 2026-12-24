@@ -275,6 +275,11 @@ function gnome() {
   b.rod([0.4, 0.75, 0.42], [0.42, 0.85, 1.25], 0.035, 0x8a5a2b); b.box(0.32, 0.03, 0.34, steel, { p: [0.42, 0.86, 1.36], gloss: 1, bev: 0.01 });
   return b.done();
 }
+function goldGnome() {
+  const b = new Build(); gnomeBody(b, 0xf0c23a, 0xffd860, 0xd8a020); gnomeArms(b, 0xf0c23a, true);
+  b.sph(0.42, 0x6a4a2a, { p: [0, 0.95, -0.55], gloss: 0.3, seg: 10 }); b.tor(0.16, 0.05, 0xf0c23a, { p: [0, 1.36, -0.5], r: [PI / 2, 0, 0], gloss: 1 }); for (const s of [-1, 0, 1]) b.cyl(0.1, 0.1, 0.04, 0xffe27a, { p: [s * 0.12, 1.42, -0.5 + s * 0.05], r: [0.5, 0, s * 0.6], gloss: 1, emis: 0.35, seg: 10 });
+  return b.done();
+}
 function anglerGnome() {
   const b = new Build(); gnomeBody(b, 0x3f8a45, 0x7b3fa0, 0x5a4632); gnomeArms(b, 0x3f8a45, true);
   b.rod([0.35, 1.0, 0.4], [0.35, 2.7, 1.7], 0.035, 0x9a6a35, { r2: 0.015 }); b.rod([0.35, 2.7, 1.7], [0.35, 1.7, 1.8], 0.008, 0xffffff, { emis: 0.8 }); b.tor(0.08, 0.02, steel, { p: [0.35, 1.62, 1.8], gloss: 1, emis: 0.5 }); b.sph(0.08, 0xff4444, { p: [0.35, 2.0, 1.77], gloss: 1 });
@@ -307,7 +312,7 @@ function gnomeKing() {
 
 export const enemyModels: Record<string, () => THREE.BufferGeometry> = {
   ant: () => ant(0x7a2b1a, 0x3a130c), fireant: () => ant(0xd8431a, 0x5a1408, true), stinkbug, spider, wasp, dungbeetle, stagbeetle, mole,
-  mouse, stapler, alarmclock, drone, razor, toaster, vacuum, gnome, angler: anglerGnome, barrow: barrowGnome, lantern: lanternGnome, flamingo, gnomeking: gnomeKing,
+  mouse, stapler, alarmclock, drone, razor, toaster, vacuum, gnome, goldgnome: goldGnome, angler: anglerGnome, barrow: barrowGnome, lantern: lanternGnome, flamingo, gnomeking: gnomeKing,
 };
 
 export function rnd(seed: number) { let s = seed | 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

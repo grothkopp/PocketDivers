@@ -5,6 +5,8 @@ export const shared = {
   uTime: { value: 0 },
   uRim: { value: new THREE.Color(0xffffff) },
   uRimK: { value: 0.35 },
+  /** view-space position of the player (w = 1 during play): scenery in front of it is dithered away */
+  uEye: { value: new THREE.Vector4() },
 };
 
 const VERT_HEAD = /* glsl */`
@@ -43,11 +45,14 @@ function inject(shader: any, isDepth: boolean) {
     shader.vertexShader = shader.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${st} vec3 toyP = position; toyAnim(toyP, objectNormal, toySt); vFx = aFx; vState = toySt;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = toyP;');
-    shader.uniforms.uRim = shared.uRim; shader.uniforms.uRimK = shared.uRimK;
+    shader.uniforms.uRim = shared.uRim; shader.uniforms.uRimK = shared.uRimK; shader.uniforms.uEye = shared.uEye;
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vFx; varying vec4 vState; uniform vec3 uRim; uniform float uRimK;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vFx; varying vec4 vState; uniform vec3 uRim; uniform float uRimK; uniform vec4 uEye;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.16, vFx.x);')
       .replace('#include <color_fragment>', `#include <color_fragment>
+        #ifdef FADE
+        vec3 fv = -vViewPosition; if(uEye.w > 0.0 && fv.z > uEye.z + 1.6){ float dd = length(fv.xy * (uEye.z / fv.z) - uEye.xy); float keep = smoothstep(1.5, 3.6, dd) * 0.9 + 0.1; if(fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > keep) discard; }
+        #endif
         if(vState.w < 0.0){ float g = dot(diffuseColor.rgb, vec3(0.3,0.59,0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(g*0.55+0.42), -vState.w*0.6); }`)
       .replace('#include <emissivemap_fragment>', `
         vec3 toyV = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(normalize(vNormal), toyV),0.0,1.0), 3.0);
@@ -74,8 +79,8 @@ export class Batch {
   mesh: THREE.InstancedMesh;
   state: THREE.InstancedBufferAttribute;
   n = 0;
-  constructor(geo: THREE.BufferGeometry, public max: number, opts: { cast?: boolean; receive?: boolean } = {}) {
-    const { mat, depth } = toyMaterial(true);
+  constructor(geo: THREE.BufferGeometry, public max: number, opts: { cast?: boolean; receive?: boolean; fade?: boolean } = {}) {
+    const { mat, depth } = toyMaterial(true); if (opts.fade) { mat.defines = { ...mat.defines, FADE: 1 }; mat.customProgramCacheKey = () => 'toy1f'; }
     const g = geo.clone();
     this.state = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     this.state.setUsage(THREE.DynamicDrawUsage);

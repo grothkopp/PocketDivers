@@ -11,10 +11,10 @@ export interface Weapon {
 const W = (o: Partial<Weapon> & Pick<Weapon, 'id' | 'name' | 'model' | 'desc'>): Weapon => ({ slot: 'primary', dmg: 20, rpm: 600, mag: 30, reserve: 6, reload: 1.6, spread: 0.04, range: 19, pen: 1, speed: 46, pellets: 1, pierce: 0, knock: 1, sfx: 'rifle', col: 0xffd070, shake: 0.06, price: 0, rank: 0, kind: 'bullet', ...o });
 export const weapons: Record<string, Weapon> = Object.fromEntries([
   W({ id: 'dienst', name: 'Dienstgewehr 08/15', model: 'rifle', desc: 'Der Standard. Wörtlich.', dmg: 21, rpm: 560, mag: 36 }),
-  W({ id: 'tacker', name: 'Tacker „Heftig“', model: 'tacker', desc: 'Heftet Gegner ab. Dreifach, mit Durchschlag.', dmg: 13, rpm: 980, mag: 60, spread: 0.1, range: 14, reload: 1.3, col: 0xdfe8ff, sfx: 'tacker', shake: 0.04, price: 60, rank: 1 }),
-  W({ id: 'familie', name: 'Familienpackung', model: 'shotgun', desc: 'Neun Kugeln für die ganze Verwandtschaft.', dmg: 17, pellets: 9, rpm: 85, mag: 8, spread: 0.24, range: 12, reload: 2.1, knock: 5, sfx: 'shotgun', shake: 0.28, col: 0xffb050, price: 90, rank: 2 }),
-  W({ id: 'rotstift', name: 'Rotstift', model: 'marksman', desc: 'Streicht Stellen. Durchdringt Panzer und Budgets.', dmg: 95, rpm: 130, mag: 12, spread: 0.005, range: 26, pen: 2, pierce: 3, speed: 70, reload: 1.9, knock: 3, sfx: 'marksman', shake: 0.2, col: 0xff5a4a, price: 140, rank: 4 }),
-  W({ id: 'leuchte', name: 'Taschenlampe, sehr hell', model: 'beam', desc: 'Dauerstrahl. Überhitzt statt nachzuladen.', dmg: 9, rpm: 1200, mag: 100, reserve: 99, reload: 2.2, spread: 0, range: 16, pen: 1, kind: 'beam', sfx: 'beam', shake: 0.02, col: 0x9af4ff, price: 180, rank: 6 }),
+  W({ id: 'tacker', name: 'Tacker „Heftig“', model: 'tacker', desc: 'Heftet Gegner ab. Schnell, laut, keine Rückgabe.', dmg: 13, rpm: 980, mag: 60, spread: 0.1, range: 14, reload: 1.3, col: 0xdfe8ff, sfx: 'tacker', shake: 0.04, price: 60, rank: 1 }),
+  W({ id: 'familie', name: 'Familienpackung', model: 'shotgun', desc: 'Neun Kugeln für die ganze Verwandtschaft.', dmg: 17, pellets: 9, rpm: 105, mag: 8, spread: 0.24, range: 12, reload: 2.1, knock: 5, sfx: 'shotgun', shake: 0.28, col: 0xffb050, price: 90, rank: 2 }),
+  W({ id: 'rotstift', name: 'Rotstift', model: 'marksman', desc: 'Streicht Stellen. Durchdringt Panzer und Budgets.', dmg: 82, rpm: 115, mag: 12, spread: 0.005, range: 26, pen: 2, pierce: 2, speed: 70, reload: 1.9, knock: 3, sfx: 'marksman', shake: 0.2, col: 0xff5a4a, price: 140, rank: 4 }),
+  W({ id: 'leuchte', name: 'Taschenlampe, sehr hell', model: 'beam', desc: 'Dauerstrahl. Überhitzt statt nachzuladen.', dmg: 9, rpm: 1200, mag: 100, reserve: 99, reload: 2.2, spread: 0, range: 16, pen: 2, kind: 'beam', sfx: 'beam', shake: 0.02, col: 0x9af4ff, price: 180, rank: 6 }),
   W({ id: 'mg', name: 'MG „Laubsauger“', model: 'mg', slot: 'support', desc: 'Laut, rücksichtslos, vor 8 Uhr verboten.', dmg: 25, rpm: 900, mag: 150, reserve: 1, reload: 3.4, spread: 0.08, range: 22, pen: 2, knock: 2, sfx: 'mg', shake: 0.12, col: 0xffa040 }),
   W({ id: 'rakete', name: 'Silvesterrakete', model: 'rocket', slot: 'support', desc: 'Restbestand. Anwohner wurden informiert.', dmg: 520, rpm: 60, mag: 1, reserve: 5, reload: 1.9, spread: 0.01, range: 30, pen: 3, speed: 24, kind: 'rocket', blast: 3.4, sfx: 'rocket', shake: 0.5 }),
   W({ id: 'flamme', name: 'Unkrautbrenner', model: 'flame', slot: 'support', desc: 'Laut Packung nicht für Lebewesen geeignet.', dmg: 9, rpm: 1100, mag: 160, reserve: 1, reload: 2.8, spread: 0.18, range: 8, pen: 2, speed: 15, kind: 'flame', pierce: 9, sfx: 'flame', shake: 0.03, knock: 0.3 }),
@@ -32,18 +32,18 @@ export const strats: Record<string, Strat> = Object.fromEntries(([
   { id: 'grillanzuender', name: 'Grillanzünder', code: C('URDU'), cd: 42, delay: 1.5, desc: 'Eine Wand aus Feuer. Abstand halten, Würstchen bereithalten.', price: 70, rank: 2, icon: 'flame', group: 'luft', col: '#ff5a3c' },
   { id: 'bausteine', name: 'Bausteine', code: C('DLUU'), cd: 60, delay: 2, desc: 'Verstreut kleine bunte Steine. Schmerzhafteste Waffe der Geschichte.', price: 60, rank: 2, icon: 'brick', group: 'geraet', col: '#6fd06a' },
   { id: 'rakete', name: 'Silvesterrakete', code: C('DDLUR'), cd: 110, delay: 2.5, desc: 'Panzerbrechend und ein bisschen festlich.', price: 90, rank: 3, icon: 'rocket', group: 'waffe', col: '#58b8ff' },
-  { id: 'hagel', name: 'Hagelschaden', code: C('RDULR'), cd: 95, delay: 2, desc: 'Zwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', price: 110, rank: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
+  { id: 'hagel', name: 'Hagelschaden', code: C('RDULR'), cd: 78, delay: 2, desc: 'Zwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', price: 110, rank: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
   { id: 'fliegenfalle', name: 'Fliegenfalle', code: C('DURLU'), cd: 95, delay: 2.5, desc: 'Blaues Licht, das brutzelt. Auch bei dir.', price: 120, rank: 4, icon: 'zap', group: 'geraet', col: '#6fd06a' },
   { id: 'flamme', name: 'Unkrautbrenner', code: C('DLUDU'), cd: 100, delay: 2.5, desc: 'Für hartnäckiges Unkraut mit sechs Beinen.', price: 120, rank: 4, icon: 'flame', group: 'waffe', col: '#58b8ff' },
-  { id: 'glocke', name: 'Käseglocke', code: C('DDLR'), cd: 75, delay: 1.2, desc: 'Schutzkuppel. Hält Geschosse draußen und Geruch drinnen.', price: 130, rank: 5, icon: 'dome', group: 'geraet', col: '#6fd06a' },
+  { id: 'glocke', name: 'Käseglocke', code: C('DDLR'), cd: 75, delay: 1.2, desc: 'Schutzkuppel. Gegner müssen raus, drinnen wird man gesund. Riecht nur.', price: 130, rank: 5, icon: 'dome', group: 'geraet', col: '#6fd06a' },
   { id: 'lupe', name: 'Die Lupe', code: C('RDLU'), cd: 110, delay: 2, desc: 'Gebündeltes Sonnenlicht aus dem Orbit. Kindheitserinnerungen inklusive.', price: 180, rank: 6, icon: 'lens', group: 'orbital', col: '#ff5a3c' },
   { id: 'boeller', name: 'Böllerwerfer', code: C('DURRD'), cd: 100, delay: 2.5, desc: 'Mörsergeschütz. Trifft alles, auch das Richtige.', price: 160, rank: 6, icon: 'mortar', group: 'geraet', col: '#6fd06a' },
-  { id: 'abfluss', name: 'Abfluss', code: C('RUDDL'), cd: 90, delay: 1.6, desc: 'Saugt alles in ein Loch. Wohin, klärt eine Kommission.', price: 200, rank: 7, icon: 'drain', group: 'orbital', col: '#ff5a3c' },
-  { id: 'stiefel', name: 'Der Stiefel', code: C('DUUDLR'), cd: 150, delay: 2.6, desc: 'Ein Gummistiefel in Originalgröße. Mehr gibt es dazu nicht zu sagen.', price: 300, rank: 9, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
+  { id: 'abfluss', name: 'Abfluss', code: C('RUDDL'), cd: 90, delay: 1.6, desc: 'Saugt alles in ein Loch. Wohin, klärt eine Kommission.', price: 200, rank: 8, icon: 'drain', group: 'orbital', col: '#ff5a3c' },
+  { id: 'stiefel', name: 'Der Stiefel', code: C('DUUDLR'), cd: 100, delay: 2.6, desc: 'Größe 46, linker Fuß. Der Völkerrechtler ist im Urlaub.', price: 260, rank: 10, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
 ] as Strat[]).map(s => [s.id, s]));
 
 // ------------------------------------------------------------------ enemies
-export type Brain = 'melee' | 'spit' | 'leap' | 'fly' | 'charge' | 'roll' | 'boom' | 'shoot' | 'sniper' | 'mortar' | 'hook' | 'stare' | 'shield' | 'stalk' | 'mole' | 'vacuum' | 'king';
+export type Brain = 'melee' | 'spit' | 'leap' | 'fly' | 'charge' | 'roll' | 'boom' | 'shoot' | 'sniper' | 'mortar' | 'hook' | 'stare' | 'flee' | 'shield' | 'stalk' | 'mole' | 'vacuum' | 'king';
 export interface EnemyDef {
   id: string; name: string; hp: number; speed: number; r: number; h: number; dmg: number; range: number; rate: number;
   /** armour: shots with lower pen bounce off the front */
@@ -66,17 +66,18 @@ export const enemies: Record<string, EnemyDef> = Object.fromEntries([
   E({ id: 'razor', name: 'Rasierer', hp: 720, speed: 3.4, dmg: 40, range: 12, rate: 0.3, armor: 2, back: true, brain: 'charge', cost: 10, r: 1.3, h: 1.6, mass: 8, goo: 0x2a2d30, max: 4 }),
   E({ id: 'toaster', name: 'Toaster', hp: 1250, speed: 1.6, dmg: 34, range: 20, rate: 0.24, armor: 2, back: true, brain: 'mortar', cost: 16, r: 1.6, h: 2.9, mass: 14, goo: 0x2a2d30, max: 2 }),
   E({ id: 'vacuum', name: 'SAUGMEISTER 3000', hp: 6200, speed: 3.6, dmg: 40, range: 4, rate: 0.4, armor: 1, brain: 'vacuum', cost: 60, r: 3.1, h: 1.6, mass: 60, boss: true, goo: 0x2a2d30, max: 1 }),
-  E({ id: 'gnome', name: 'Gartenzwerg', hp: 72, speed: 6.4, dmg: 17, range: 1.7, brain: 'stare', cost: 2, goo: 0xd42a24, h: 2 }),
+  E({ id: 'gnome', name: 'Gartenzwerg', hp: 72, speed: 5.5, dmg: 17, range: 1.7, brain: 'stare', cost: 2, goo: 0xd42a24, h: 2 }),
+  E({ id: 'goldgnome', name: 'Steuerflüchtling', hp: 420, speed: 5.9, dmg: 0, brain: 'flee', cost: 5, goo: 0xf0c23a, h: 2, max: 1, mass: 2.4, scale: 1.1 }),
   E({ id: 'angler', name: 'Angelzwerg', hp: 100, speed: 3.4, dmg: 10, range: 12, rate: 0.26, brain: 'hook', cost: 4, goo: 0x7b3fa0, h: 2, max: 5 }),
   E({ id: 'lantern', name: 'Laternenzwerg', hp: 95, speed: 3.0, dmg: 26, range: 16, rate: 0.3, brain: 'sniper', cost: 4, goo: 0xe0a020, h: 2, max: 6 }),
-  E({ id: 'barrow', name: 'Schubkarrenzwerg', hp: 420, speed: 3.1, dmg: 26, range: 2.4, rate: 0.7, armor: 3, back: true, brain: 'shield', cost: 7, r: 1.1, h: 2, mass: 5, goo: 0x3f9a55, max: 5 }),
+  E({ id: 'barrow', name: 'Schubkarrenzwerg', hp: 420, speed: 3.1, dmg: 20, range: 2.4, rate: 0.7, armor: 3, back: true, brain: 'shield', cost: 7, r: 1.1, h: 2, mass: 5, goo: 0x3f9a55, max: 5 }),
   E({ id: 'flamingo', name: 'Plastikflamingo', hp: 640, speed: 4.6, dmg: 32, range: 3.6, rate: 0.7, armor: 1, brain: 'stalk', cost: 10, r: 1.0, h: 4.2, mass: 5, goo: 0xff5f9a, walk: 1.7, max: 4 }),
   E({ id: 'gnomeking', name: 'Der Gartenkönig', hp: 5600, speed: 2.6, dmg: 45, range: 5, rate: 0.4, armor: 1, brain: 'king', cost: 60, r: 2.2, h: 6.5, mass: 60, boss: true, goo: 0xd42a24, walk: 1.0, max: 1 }),
 ].map(e => [e.id, e]));
 export const factions: Record<Faction, { name: string; short: string; swarm: [string, number, number][]; boss: string; nest: string; col: string; motto: string }> = {
   // [enemy, weight, minimum difficulty]
   krabbler: { name: 'Die Krabbler', short: 'Krabbler', boss: 'mole', nest: 'Ameisenhügel', col: '#b8d83a', motto: 'Sechs Beine, null Respekt.', swarm: [['ant', 10, 1], ['fireant', 4, 3], ['stinkbug', 2.4, 1], ['spider', 2.2, 2], ['wasp', 2.2, 2], ['dungbeetle', 1.3, 3], ['stagbeetle', 0.9, 4]] },
-  geraete: { name: 'Die Geräte', short: 'Geräte', boss: 'vacuum', nest: 'Steckdosenleiste', col: '#ff4a3a', motto: 'Garantie erloschen. Zorn nicht.', swarm: [['mouse', 9, 1], ['stapler', 5, 1], ['alarmclock', 2.2, 2], ['drone', 2.2, 2], ['razor', 1.2, 3], ['toaster', 0.8, 4]] },
+  geraete: { name: 'Die Geräte', short: 'Geräte', boss: 'vacuum', nest: 'Steckdosenleiste', col: '#ff4a3a', motto: 'Garantie erloschen. Zorn nicht.', swarm: [['mouse', 9, 1], ['stapler', 5, 1], ['alarmclock', 2.2, 2], ['drone', 2.2, 2], ['razor', 1.2, 4], ['toaster', 0.8, 4]] },
   zwerge: { name: 'Die Zwergenfront', short: 'Zwerge', boss: 'gnomeking', nest: 'Zwergenhöhle', col: '#ff5f9a', motto: 'Sie bewegen sich nur, wenn du wegschaust.', swarm: [['gnome', 9, 1], ['angler', 2.2, 1], ['lantern', 2.4, 2], ['barrow', 1.6, 2], ['flamingo', 1.3, 3]] },
 };
 
@@ -94,13 +95,21 @@ export type MissionType = 'nester' | 'formular' | 'batterie' | 'flagge' | 'boss'
 export const missionTypes: Record<MissionType, { name: string; brief: string; rank: number }> = {
   nester: { name: 'Schädlinge abmelden', brief: 'Alle Nester mit Granaten oder Anträgen schließen. Die Bewohner wurden angeschrieben und haben nicht reagiert.', rank: 0 },
   flagge: { name: 'Geschirrtuch hissen', brief: 'An jedem Mast das Tuch der Vereinigten Vororte hissen und daneben stehen bleiben, bis es oben ist.', rank: 0 },
-  formular: { name: 'Formular A38 einreichen', brief: 'Terminals suchen, Code eingeben, Upload verteidigen. Der Server steht in Deutschland, also dauert es.', rank: 1 },
+  formular: { name: 'Formular A38 einreichen', brief: 'Terminals suchen, Code eingeben, Upload verteidigen. Der Server ist ein Kollege namens Bernd, also dauert es.', rank: 1 },
   batterie: { name: 'Batterien wechseln', brief: 'Batterien zum Sendemast tragen. Mit Batterie im Arm kannst du nicht schießen. Das ist so gewollt.', rank: 2 },
-  rakete: { name: 'Silvester vorziehen', brief: 'Rakete scharf machen, Countdown überstehen, weit weggehen. Anwohner sind Kollateralpublikum.', rank: 3 },
-  boss: { name: 'Beschwerde Chefsache', brief: 'Die örtliche Führungskraft finden und fristlos kündigen.', rank: 4 },
+  rakete: { name: 'Silvester vorziehen', brief: 'Rakete scharf machen, Countdown überstehen, weit weggehen. Anwohner gelten als Publikum.', rank: 3 },
+  boss: { name: 'Personalgespräch mit dem Chef', brief: 'Erst ein Nest räumen, dann kommt die Führungskraft von selbst. Fristlos kündigen.', rank: 4 },
 };
+/** special conditions some offers come with */
+export const twists = [
+  { id: 'schwerkraft', name: 'Schwerkraft im Rückstand', brief: 'Wird nachgeliefert. Alles fliegt weiter, auch du.' },
+  { id: 'zahltag', name: 'Zahltag', brief: 'Doppelte Beute. Der Gegner hat davon gehört.' },
+  { id: 'amtshilfe', name: 'Amtshilfe', brief: 'Anträge laden doppelt so schnell.' },
+  { id: 'haftung', name: 'Haftungsausschluss', brief: 'Explosionen fallen 40 % größer aus. Alle.' },
+  { id: 'doppelt', name: 'Doppelte Buchführung', brief: 'Jeder Angriff kommt zweimal.' },
+];
 export const difficulties = [
-  { n: 1, name: 'Kaffeefahrt', mul: 0.6, reward: 1, rank: 0 }, { n: 2, name: 'Elternabend', mul: 0.85, reward: 1.3, rank: 0 }, { n: 3, name: 'Steuererklärung', mul: 1.1, reward: 1.7, rank: 2 }, { n: 4, name: 'Umzug, vierter Stock', mul: 1.4, reward: 2.2, rank: 4 }, { n: 5, name: 'Familienfeier', mul: 1.75, reward: 2.9, rank: 6 }, { n: 6, name: 'Baumarkt am Samstag', mul: 2.15, reward: 3.7, rank: 9 }, { n: 7, name: 'Montag', mul: 2.7, reward: 5, rank: 12 },
+  { n: 1, name: 'Kaffeefahrt', mul: 0.6, reward: 1, rank: 0 }, { n: 2, name: 'Elternabend', mul: 0.85, reward: 1.3, rank: 0 }, { n: 3, name: 'Steuererklärung', mul: 1.1, reward: 1.7, rank: 2 }, { n: 4, name: 'Umzug, vierter Stock', mul: 1.4, reward: 2.2, rank: 4 }, { n: 5, name: 'Familienfeier', mul: 1.6, reward: 2.9, rank: 6 }, { n: 6, name: 'Baumarkt am Samstag', mul: 1.95, reward: 3.7, rank: 9 }, { n: 7, name: 'Montag', mul: 2.4, reward: 5, rank: 12 },
 ];
 export const ranks = ['Praktikant', 'Aushilfe', 'Aushilfe mit Schlüssel', 'Sachbearbeiter', 'Obersachbearbeiter', 'Teamleiter ohne Team', 'Amtsrat', 'Oberamtsrat', 'Schießbeauftragter', 'Brandschutzhelfer', 'Regierungsdirektor', 'Oberregierungsdirektor', 'Unterstaatssekretär', 'Held der Hausordnung', 'Taschengeneral', 'Frührentner (ehrenhalber)'];
 export const rankXp = (r: number) => Math.round(120 * r + 45 * r * r);
@@ -108,9 +117,9 @@ export const rankXp = (r: number) => Math.round(120 * r + 45 * r * r);
 export const upgrades = [
   { id: 'kurze', name: 'Größeres Gläschen', desc: '+1 Kurzer pro Einsatz', max: 2, price: [50, 160] },
   { id: 'granaten', name: 'Tiefere Hosentaschen', desc: '+1 Granate', max: 3, price: [40, 90, 200] },
-  { id: 'magazin', name: 'Klebeband', desc: 'Schneller nachladen (12 % je Stufe)', max: 3, price: [60, 130, 260] },
-  { id: 'panzer', name: 'Zweite Kartonschicht', desc: '+12 Lebenspunkte', max: 3, price: [70, 160, 300] },
-  { id: 'antrag', name: 'Kurzer Dienstweg', desc: 'Anträge laden 8 % schneller', max: 3, price: [90, 190, 360] },
+  { id: 'magazin', name: 'Klebeband', desc: 'Schneller nachladen (15 % je Stufe)', max: 3, price: [60, 130, 260] },
+  { id: 'panzer', name: 'Zweite Kartonschicht', desc: '+20 Lebenspunkte', max: 3, price: [70, 160, 300] },
+  { id: 'antrag', name: 'Kurzer Dienstweg', desc: 'Anträge laden 12 % schneller je Stufe', max: 3, price: [90, 190, 360] },
   { id: 'nachruecker', name: 'Stellenplan erweitern', desc: '+1 Nachrücker pro Einsatz', max: 2, price: [120, 340] },
   { id: 'kollege', name: 'Kollegenschulung', desc: 'Deine Kollegen treffen öfter. Vor allem andere.', max: 3, price: [60, 150, 300] },
 ];
