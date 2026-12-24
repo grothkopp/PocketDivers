@@ -40,11 +40,11 @@ class AudioEngine {
     const C = window.AudioContext ?? (window as any).webkitAudioContext; if (!C) return; const c: AudioContext = (this.ctx = new C({ latencyHint: 'interactive' }));
     const G = (v: number, to: AudioNode) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 9; lim.attack.value = 0.003; lim.release.value = 0.16; lim.connect(c.destination);
-    this.master = G(0.95, lim); this.duckS = G(1, this.master); this.sfxB = G(1, this.duckS); this.voxB = G(1.05, this.master); this.duck = G(1, this.master); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 18000; this.musF.connect(this.duck); this.musB = G(1, this.musF); this.volumes();
+    this.master = G(0.95, lim); this.duckS = G(1, this.master); this.sfxB = G(1, this.duckS); this.voxB = G(1.25, this.master); this.duck = G(1, this.master); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 18000; this.musF.connect(this.duck); this.musB = G(1, this.musF); this.volumes();
     const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(); void c.resume(); this.preload(); if (this.pending) { const [n] = this.pending; this.pending = null; this.start(n); }
   }
   preload() { void this.sfx.load(); void this.vox.load(); void this.brk.load(); }
-  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime; this.sfxB.gain.setTargetAtTime(save.set.sfx ** 1.5, t, 0.03); this.musB.gain.setTargetAtTime(save.set.music ** 1.5 * 0.85, t, 0.03); this.voxB.gain.setTargetAtTime(1.05 * Math.max(0.35, save.set.sfx ** 1.2), t, 0.03); }
+  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime; this.sfxB.gain.setTargetAtTime(save.set.sfx ** 1.5, t, 0.03); this.musB.gain.setTargetAtTime(save.set.music ** 1.5 * 0.85, t, 0.03); this.voxB.gain.setTargetAtTime(1.25 * Math.max(0.35, save.set.sfx ** 1.2), t, 0.03); }
   listener(x: number, z: number, _p?: unknown) { this.L.x = x; this.L.z = z; }
 
   private clip(sp: Sprite, c: Clip, to: AudioNode, vol: number, rate = 1, pan = 0, loop = false) {
@@ -54,9 +54,9 @@ class AudioEngine {
   }
   play(name: string, o: PlayOpt = {}) {
     const c = this.ctx, L = SFX[name]; if (!c || !L || !this.sfx.buf || c.state !== 'running') return; if (this.paused && name !== 'ui' && name !== 'loot0') return;
-    const t = c.currentTime, gap = GAP[name] ?? 0.03; if (t - (this.last[name] ?? -9) < gap) return; let vol = o.vol ?? 1, pan = 0;
+    let vol = o.vol ?? 1, pan = 0; const t = c.currentTime, gap = GAP[name] ?? 0.03, slot = vol < 0.5 ? name + '~' : name; if (t - (this.last[slot] ?? -9) < gap) return; // quiet colleagues must not swallow the shots of the player
     if (o.x !== undefined && o.z !== undefined) { const dx = o.x - this.L.x, dz = o.z - this.L.z, d = Math.hypot(dx, dz * 1.3); vol *= 1 / (1 + (d / (IMPORTANT.has(name) || name.startsWith('boom') ? 26 : 15)) ** 2); pan = Math.max(-0.75, Math.min(0.75, dx / 20)); if (vol < 0.03) return; }
-    if (this.live > 26 && !IMPORTANT.has(name) && vol < 0.8) return; this.last[name] = t; const v = L[(Math.random() * L.length) | 0], w = WILD.has(name);
+    if (this.live > 26 && !IMPORTANT.has(name) && vol < 0.8) return; this.last[slot] = t; const v = L[(Math.random() * L.length) | 0], w = WILD.has(name);
     const n = this.clip(this.sfx, v, this.sfxB, vol * (w ? 0.85 + Math.random() * 0.25 : 1), (o.rate ?? 1) * (w ? 0.94 + Math.random() * 0.12 : 1), pan); this.live++; n.s.onended = () => { this.live--; n.g.disconnect(); };
   }
   loop(name: string) { if (this.loopN || !this.ctx || !this.sfx.buf) return; const n = this.clip(this.sfx, SFX[name][0], this.sfxB, 0, 1, 0, true); n.g.gain.setTargetAtTime(1, this.ctx.currentTime, 0.03); this.loopN = n; }
@@ -65,14 +65,17 @@ class AudioEngine {
   /** announcer: one line at a time, chatter gives way to orders */
   say(id: string) {
     const L = LINES[id]; if (!L) return; let i = (Math.random() * L.length) | 0; if (`${id}_${i}` === this.lastLine) i = (i + 1) % L.length; const key = `${id}_${i}`, now = this.ctx?.currentTime ?? performance.now() / 1000;
-    if (now < this.talkUntil) { if (LOW.has(id)) return; this.queue = [key]; const wait = this.talkUntil - now + 0.15; setTimeout(() => { if (this.queue[0] === key) { this.queue = []; this.speak(key); } }, wait * 1000); return; } this.speak(key);
+    if (now >= this.talkUntil && !this.queue.length) { this.speak(key); return; } if (LOW.has(id)) return;
+    if (this.queue.length) { if (id.startsWith('breach_')) return; this.queue = this.queue.filter(k => !k.startsWith('breach_')).slice(-1); } this.queue.push(key); this.pump();
   }
+  private pumpT = 0;
+  private pump() { clearTimeout(this.pumpT); const now = this.ctx?.currentTime ?? performance.now() / 1000; this.pumpT = window.setTimeout(() => { const k = this.queue.shift(); if (k) this.speak(k); if (this.queue.length) this.pump(); }, Math.max(0, this.talkUntil - now + 0.15) * 1000); }
   private speak(key: string) {
     const c = this.ctx, k = key.lastIndexOf('_'), text = LINES[key.slice(0, k)][+key.slice(k + 1)], clip = VOICE[key], d = clip?.[1] ?? 2.5; this.lastLine = key; this.onCaption?.(text, d);
     const now = c?.currentTime ?? performance.now() / 1000; this.talkUntil = now + d; if (!c || !save.set.voice || !this.vox.buf || c.state !== 'running') return;
-    this.clip(this.vox, clip, this.voxB, 1); for (const [g, v] of [[this.duck, 0.42], [this.duckS, 0.62]] as const) { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(v, now, 0.06); g.gain.setTargetAtTime(1, now + d - 0.35, 0.22); }
+    this.clip(this.vox, clip, this.voxB, 1); for (const [g, v] of [[this.duck, 0.42], [this.duckS, 0.4]] as const) { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(v, now, 0.06); g.gain.setTargetAtTime(1, now + d - 0.35, 0.22); }
   }
-  hush() { this.queue = []; this.talkUntil = 0; }
+  hush() { clearTimeout(this.pumpT); this.queue = []; this.talkUntil = 0; }
   /** soldiers are seven centimetres tall and sound like it */
   bark(text: string, id: number, x: number, z: number) { const c = this.ctx, k = BARKS[text]; if (!c || !k || !save.set.voice || !this.brk.buf || c.state !== 'running' || c.currentTime < this.barkUntil) return; const dx = x - this.L.x, d = Math.hypot(dx, z - this.L.z); if (d > 20) return; this.barkUntil = c.currentTime + k[1] + 0.3; const busy = c.currentTime < this.talkUntil; this.clip(this.brk, k, this.sfxB, (busy ? 0.45 : 0.95) / (1 + (d / 18) ** 2), [1, 0.9, 1.1, 1.2][id % 4], Math.max(-0.6, Math.min(0.6, dx / 22))); }
 
@@ -80,7 +83,7 @@ class AudioEngine {
   private song(f: string) { let p = this.songs.get(f); if (!p) { p = decode(f); this.songs.set(f, p); p.catch(() => this.songs.delete(f)); } return p; }
   music(kind: 'menu' | 'drop' | 'mission' | 'win' | 'lose', biome?: string) { const key = kind === 'mission' ? biomes[biome!]?.music ?? 'garten' : kind; if (kind === 'mission') this.ambience(key); else if (kind !== 'drop') this.ambience(''); if (!this.ctx) { this.pending = [key, 0]; return; } this.start(key); }
   private async start(key: string) {
-    const c = this.ctx!; if (this.cur?.key === key && LEN[key]) return; this.want = key; const loop = key in LEN, two = loop && key !== 'menu';
+    const c = this.ctx!; this.want = key; if (this.cur?.key === key && LEN[key]) return; const loop = key in LEN, two = loop && key !== 'menu';
     if (two) for (const k of [...this.songs.keys()]) if (!k.startsWith(key) && k !== 'menu' && !['drop', 'win', 'lose'].includes(k)) this.songs.delete(k); // decoded audio is large, keep one biome
     let A: AudioBuffer, B: AudioBuffer | null = null; try { [A, B] = await Promise.all([this.song(two ? key + '_a' : key), two ? this.song(key + '_b') : Promise.resolve(null)]); } catch { return; } if (this.want !== key || (this.cur?.key === key && loop)) return;
     const t = c.currentTime + 0.03, old = this.cur, sting = old && !(old.key in LEN) && old.key === 'drop'; if (old) { old.out.gain.cancelScheduledValues(t); old.out.gain.setTargetAtTime(0, t + (sting ? 2.2 : 0), sting ? 1.1 : key === 'drop' ? 0.12 : 0.4); for (const s of old.src) try { s.stop(t + (sting ? 7 : 2.5)); } catch { /* already over */ } }

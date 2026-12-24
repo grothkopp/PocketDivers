@@ -17,6 +17,9 @@ export const barks: Record<string, string[]> = {
   bus: ['Der Bus! Er ist fast pünktlich!', 'Einsteigen, bitte!', 'Ich hab kein Kleingeld!'],
   gnome: ['Nicht wegschauen!', 'Der stand eben noch woanders!', 'Der Zwerg hat geblinzelt!'],
   drink: ['Prost!', 'Rein medizinisch!', 'Auf ex!'],
+  call: ['Ich hab da mal was beantragt!', 'Keine Sorge, ich hab den Kurs besucht!', 'Ich übernehme das, Kollege!', 'Mein erster Antrag! Mama wäre stolz!'],
+  oops: ['War das links oder das andere Links?', 'Ups. Kann man das stornieren?', 'Oh. Bitte alle mal weggehen!'],
+  missed: ['Hallo? Ich hab doch gewinkt!', 'Dann laufe ich eben. Drei Jahre.', 'Der hat mich genau gesehen!'],
 };
 export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'wird den Angehörigen als Umzug mitgeteilt.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.', 'wurde in den Bestand „Sonstiges“ überführt.', 'wird in zwei Umschlägen zurückgeschickt.', 'hatte noch Kuchen im Kühlschrank. Hatte.'];
 export const deathBy: Record<string, string> = { ant: 'Todesursache: Ameise, handelsüblich.', strike: 'Todesursache: eigener Antrag, bewilligt.', nade: 'Todesursache: eigene Granate.', kollege: 'Todesursache: Kollege.', alarmclock: 'Todesursache: aufgestanden.', gnome: 'Todesursache: weggeschaut.', mouse: 'Todesursache: Doppelklick.', toaster: 'Todesursache: Frühstück.', wasp: 'Todesursache: Pflaumenkuchen in der Nähe.', stiefel: 'Todesursache: Schuhgröße 46.', hazard: 'Todesursache: Bodenbeschaffenheit.', fireant: 'Todesursache: Ameise, scharf.', stinkbug: 'Todesursache: Raumklima.', spider: 'Todesursache: wollte sie mit dem Glas raustragen.', stagbeetle: 'Todesursache: stand unter Naturschutz. Der Käfer.', drone: 'Todesursache: Geschenk für Kinder ab 8.', razor: 'Todesursache: Nassrasur, trocken.', lantern: 'Todesursache: Erleuchtung.', dungbeetle: 'Todesursache: Mist.', flamingo: 'Todesursache: Gartendekoration.', bricks: 'Todesursache: barfuß.', vacuum: 'Todesursache: Hausputz.', mole: 'Todesursache: Tiefbau.', stapler: 'Todesursache: abgeheftet.', angler: 'Todesursache: Petri Heil.', barrow: 'Todesursache: Verkehrsunfall mit Schubkarre.', gnomeking: 'Todesursache: Monarchie.', lupe: 'Todesursache: Physikunterricht.', bus: 'Todesursache: ÖPNV.' };
@@ -31,7 +34,7 @@ export const tips = [
   'Gepanzerte Gegner haben hinten eine Schwachstelle. Wie die meisten Behörden.',
   'Nester schließt man mit Granaten. Ein freundliches Schreiben blieb ohne Wirkung.',
   'Beute zählt nur, wenn Sie damit in den Bus steigen. Heldentod ist nicht pfandpflichtig.',
-  'Der Bus wartet nicht auf Verwundete. Er wartet auch sonst nicht.',
+  'Der Bus wartet zwanzig Sekunden. Danach gilt der Auftrag als erfüllt und Sie als zu Fuß.',
   'Ein Kurzer heilt sofort. Fragen Sie nicht Ihren Arzt, er ist auch Pocketdiver.',
   'Der Hechtsprung schützt vor fast allem, außer vor der Landung.',
   'Verwundete Kollegen bitte nicht ansprechen. Das weckt Erwartungen.',
@@ -47,6 +50,8 @@ export const tips = [
   'Kapitulieren können Sie in Zimmer 204, dienstags von 9 bis 9 Uhr.',
   'Weichen Sie im letzten Moment aus, füllt sich Ihr Magazin von selbst. Die Rechtsabteilung prüft, wie.',
   'Gepanzerte Gegner, die gegen Hindernisse rennen, sind kurz ungeschützt. Stellen Sie sich also vor etwas Hartes.',
+  'Kollegen dürfen ebenfalls Anträge stellen. Wohin, steht im Kleingedruckten.',
+  'In Kisten finden sich manchmal Waffen, manchmal Vollmachten und manchmal ein Ticken.',
   'Ein goldener Zwerg flieht mit Steuergeldern. Bitte sichern Sie das Geld. Den Zwerg nicht.',
 ];
 export const news = [
