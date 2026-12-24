@@ -100,3 +100,5 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#tick span{animation-duration:200s}}
 #hint,#alarm,#cap{z-index:3}#hint:not(.hide)~#alarm{width:21rem;margin-left:-13.6rem}.inf u{text-decoration:none;color:#a0274a}.inf.k~.mb{font-size:1.1rem;line-height:1.05;margin-top:.35rem}
 #res h2+.bl:empty+.bl{padding-right:12.5rem}
+.row+.bl{margin-top:1rem}
+#hud:not(.busy) #hint{max-width:27rem;left:calc(50% - 4rem)}@media (max-aspect-ratio:24/10){#hud:not(.busy) #hint{max-width:25rem;left:calc(50% - 5.2rem)}#hint:not(.hide)~#alarm{margin-left:-15.6rem}}

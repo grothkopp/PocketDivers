@@ -11,7 +11,7 @@ import { biomes, type Biome } from './biomes';
 import { World, clamp, RADIUS, type Site } from './world';
 import { weapons, strats, enemies as EDEF, factions, difficulties, capes, suits, type Strat, type Dir, guestOf, type EnemyDef, type Faction } from './data';
 import type { Soldier, Enemy, Bullet, Thrown, Strike, Turret, Pickup, Nest, Pod, MissionCfg, Intent, Result, Weap, Note } from './types';
-import { barks, newName, obits, deathBy, pickOne } from './text';
+import { barks, barkOf, newName, obits, deathBy, pickOne } from './text';
 import { thinkEnemy } from './enemies';
 import { Missions } from './missions';
 import { runStrike, updateTurret, spawnTurret } from './strikes';
@@ -78,7 +78,7 @@ export class Game {
   private guest: Faction | null = null;
   private only: Faction | null = null;
   note(w: number, s: string) { this.log.push({ t: this.time, w, s }); }
-  bark(s: Soldier, k: keyof typeof barks | string, force = false) { if (!force && (s.barkT > 0 || Math.random() < 0.35)) return; s.barkT = rr(5, 10); this.hud.bark(s, pickOne(barks[k] ?? [k])); }
+  bark(s: Soldier, k: keyof typeof barks | string, force = false) { if (!force && (s.barkT > 0 || Math.random() < 0.35)) return; s.barkT = rr(5, 10); this.hud.bark(s, barkOf(k)); }
 
   dropPod(x: number, z: number, who: Soldier | null, h = 42, strat?: Strat) {
     const p = { x, z }; this.world.collide(p, 1); const obj = this.obj(who ? 'pod' : 'hellpod'); this.scene.add(obj);
@@ -161,7 +161,7 @@ export class Game {
     if (big && !d.boss) { this.explode(e.x, e.z, 2.0, 30, null, { soft: true, cause: d.id }); this.shake(0.3); }
     if (d.boss) { this.bossE = null; this.shake(1); this.slow = 1.2; for (let i = 0; i < 6; i++) this.later(0.2 + i * 0.22, () => { this.explode(e.x + rr(-2, 2), e.z + rr(-2, 2), 2.6, 60, null, { soft: true, cause: d.id }); }); }
     else if (own && !own.bot && big) this.slow = Math.max(this.slow, 0.07);
-    if (own) { this.stats.kills++; own.lastKill = this.time; if (!own.bot) { this.streak++; this.streakT = 2.6; if ([8, 16, 30, 50].includes(this.streak)) { this.hud.toast(['Vorgang beschleunigt', 'Sammelbescheid!', 'Massenentlassung!', 'Verwaltungsakt!'][[8, 16, 30, 50].indexOf(this.streak)], `${this.streak} auf einen Streich`, 'streak'); audio.play('streak'); if (this.streak >= 16) audio.say('streak'); } } if (this.streak % 6 === 5 || own.bot) this.bark(own, 'kill'); }
+    if (own) { this.stats.kills++; own.lastKill = this.time; if (!own.bot) { this.streak++; this.streakT = 2.6; if ([8, 16, 30, 50].includes(this.streak)) { this.hud.toast([pickOne(['Vorgang beschleunigt', 'Zügig bearbeitet', 'Ohne Termin erledigt', 'Akkordzuschlag', 'Kurzer Dienstweg']), 'Sammelbescheid!', 'Massenentlassung!', 'Verwaltungsakt!'][[8, 16, 30, 50].indexOf(this.streak)], `${this.streak} auf einen Streich`, 'streak'); audio.play('streak'); if (this.streak >= 16) audio.say('streak'); } } if (this.streak % 6 === 5 || own.bot) this.bark(own, 'kill'); }
     if (d.id === 'goldgnome') { this.dropLoot(e.x, e.z, 7, 1.4); if (own) this.feats.add('gold'); this.note(4, 'Steuerflüchtling gestellt. Das Geld lebt.'); this.hud.toast('Steuerfahndung erfolgreich', 'Sichergestellt. Eine Quittung ist nicht vorgesehen.', 'win'); audio.play('streak'); }
     this.onKill?.(e); if (Math.random() < (big ? 0.9 : 0.06)) this.dropLoot(e.x, e.z, big ? 3 : 1);
   }
