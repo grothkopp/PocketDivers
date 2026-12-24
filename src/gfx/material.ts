@@ -53,7 +53,7 @@ function inject(shader: any, isDepth: boolean) {
         #ifdef FADE
         vec3 fv = -vViewPosition; if(uEye.w > 0.0 && fv.z > uEye.z + 1.6){ float dd = length(fv.xy * (uEye.z / fv.z) - uEye.xy); float keep = smoothstep(1.5, 3.6, dd) * 0.9 + 0.1; if(fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > keep) discard; }
         #endif
-        if(vState.w < 0.0){ float g = dot(diffuseColor.rgb, vec3(0.3,0.59,0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(g*0.55+0.42), -vState.w*0.6); }`)
+        if(vState.w < 0.0){ float g = dot(diffuseColor.rgb, vec3(0.3,0.59,0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(g*0.5+0.16, g*0.5+0.2, g*0.5+0.27), -vState.w*0.7); }`)
       .replace('#include <emissivemap_fragment>', `
         vec3 toyV = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(normalize(vNormal), toyV),0.0,1.0), 3.0);
         totalEmissiveRadiance += diffuseColor.rgb * vFx.y + uRim * fr * uRimK * (0.35 + vFx.x);
