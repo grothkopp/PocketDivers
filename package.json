@@ -1,0 +1,21 @@
+{
+  "name": "pocketdivers",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@types/three": "^0.172.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
