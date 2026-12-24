@@ -1,0 +1,62 @@
+export const pickOne = <T>(a: T[]): T => a[(Math.random() * a.length) | 0];
+const first = ['Jochen', 'Sabine', 'Kevin', 'Renate', 'Torben', 'Uschi', 'Detlef', 'Chantal', 'Horst', 'Gudrun', 'Malte', 'Ingrid', 'Rüdiger', 'Heike', 'Olaf', 'Birgit', 'Finn-Luca', 'Hannelore', 'Günther', 'Jacqueline', 'Bernd', 'Waltraud', 'Sören', 'Petra', 'Dieter', 'Mandy', 'Klaus-Dieter', 'Elke', 'Norbert', 'Svenja', 'Eberhard', 'Marlies', 'Ayşe', 'Mehmet', 'Agnieszka', 'Goran'];
+export const newName = () => `${pickOne(first)} ${pickOne('ABDEFGHKLMNPRSTWZ'.split(''))}.`;
+
+export const barks: Record<string, string[]> = {
+  kill: ['Für die Gemütlichkeit!', 'Zurück an Absender!', 'Widerspruch abgelehnt!', 'Das gibt einen Aktenvermerk!', 'Nächster, bitte!', 'Frist abgelaufen!', 'Ordnung muss sein!', 'Bitte Platz machen!', 'Hausordnung, Paragraf eins!'],
+  reload: ['Lade nach!', 'Moment, Papierstau!', 'Magazin leer, Kaffee auch!', 'Kurz warten, Umbuchung!'],
+  hurt: ['Aua, dienstlich!', 'Das melde ich!', 'Ist das noch Arbeitszeit?', 'Mein guter Kittel!', 'Berufsunfall!', 'Das war mein Lieblingsbein!'],
+  ff: ['He! Eigene Leute!', 'Falsche Richtung, Kollege!', 'Das gibt ein Personalgespräch!', 'Ich stehe auf deiner Seite!'],
+  sorry: ['Entschuldigung!', 'Du standest im Weg!', 'War das deins?', 'Kommt nicht wieder vor!'],
+  strike: ['Antrag ist raus!', 'Deckung, wird genehmigt!', 'Von oben kommt Hilfe!', 'Kopf einziehen!'],
+  spawn: ['Erster Arbeitstag!', 'Wo ist die Kantine?', 'Ich bin nur Vertretung!', 'Mir wurde Homeoffice versprochen!', 'Bin ich hier richtig?'],
+  idle: ['Riecht nach Rasen hier.', 'Meine Mutter ist stolz. Sagt sie.', 'Wie groß war ich nochmal vorher?', 'Hat jemand Pfand?', 'Ich hab noch elf Tage Resturlaub.', 'Früher passte ich in ein Auto.', 'Sind wir sicher, dass die Käfer riesig sind?', 'Mein Vertrag endet heute. So oder so.'],
+  nade: ['Granate, mit Anlage!', 'Obacht!', 'Eine Kleinigkeit für euch!'],
+  loot: ['Pfand!', 'Das nehm ich mit!', 'Beweismittel. Meins.'],
+  boss: ['Das ist aber ein großer.', 'Ich möchte bitte kündigen!', 'Wer hat den reingelassen?'],
+  bus: ['Der Bus! Er ist fast pünktlich!', 'Einsteigen, bitte!', 'Ich hab kein Kleingeld!'],
+  gnome: ['Nicht wegschauen!', 'Der stand eben noch woanders!', 'Der Zwerg hat geblinzelt!'],
+  drink: ['Prost!', 'Rein medizinisch!', 'Auf ex!'],
+};
+export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'ist ab sofort Dünger.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.'];
+export const deathBy: Record<string, string> = { ant: 'Todesursache: Ameise, handelsüblich.', strike: 'Todesursache: eigener Antrag, bewilligt.', nade: 'Todesursache: eigene Granate.', kollege: 'Todesursache: Kollege.', alarmclock: 'Todesursache: aufgestanden.', gnome: 'Todesursache: weggeschaut.', mouse: 'Todesursache: Doppelklick.', toaster: 'Todesursache: Frühstück.', wasp: 'Todesursache: Pflaumenkuchen in der Nähe.', stiefel: 'Todesursache: Schuhgröße 46.', hazard: 'Todesursache: Bodenbeschaffenheit.', dungbeetle: 'Todesursache: Mist.', flamingo: 'Todesursache: Gartendekoration.', bricks: 'Todesursache: barfuß.', vacuum: 'Todesursache: Hausputz.', mole: 'Todesursache: Tiefbau.', stapler: 'Todesursache: abgeheftet.', angler: 'Todesursache: Petri Heil.', barrow: 'Todesursache: Verkehrsunfall mit Schubkarre.', gnomeking: 'Todesursache: Monarchie.', lupe: 'Todesursache: Physikunterricht.', bus: 'Todesursache: ÖPNV.' };
+
+export const tips = [
+  'Die Käfer sind nicht riesig. Diese Information ist geheim. Bitte vergessen Sie sie.',
+  'Pocketdiver werden auf sieben Zentimeter geschrumpft. Das spart 94 Prozent Treibstoff und 100 Prozent Rückfragen.',
+  'Beschuss durch Kollegen gilt als Arbeitsunfall und ist unter Formular 7b zu melden.',
+  'Gezielt wird automatisch. Verantwortung wird manuell übernommen.',
+  'Halten Sie den Feuerknopf nur gedrückt, zielt Ihr Soldat selbst. Ziehen Sie, zielen Sie. So einfach ist Demo... ist das.',
+  'Gartenzwerge bewegen sich nur, wenn niemand hinsieht. Genau wie das Bauamt.',
+  'Gepanzerte Gegner haben hinten eine Schwachstelle. Wie die meisten Behörden.',
+  'Nester schließt man mit Granaten. Ein freundliches Schreiben blieb ohne Wirkung.',
+  'Beute zählt nur, wenn Sie damit in den Bus steigen. Heldentod ist nicht pfandpflichtig.',
+  'Der Bus hat keine Verspätung. Sie sind zu früh.',
+  'Ein Kurzer heilt sofort. Fragen Sie nicht Ihren Arzt, er ist auch Pocketdiver.',
+  'Der Hechtsprung schützt vor fast allem, außer vor der Landung.',
+  'Wer vor 8 Uhr das MG „Laubsauger“ benutzt, bekommt Post.',
+  'Ihr Umhang ist ein Geschirrtuch. Bitte tragen Sie ihn mit Stolz und bei 60 Grad.',
+  'Freiheit ist, wenn man trotzdem um 22 Uhr leise ist.',
+  'Die Vereinigten Vororte befinden sich nicht im Krieg. Es ist eine bewaffnete Nachbarschaftshilfe.',
+  'Sollten Sie sterben, bleiben Sie bitte liegen. Der Nachrücker findet Sie.',
+  'Stehen Sie nie unter einem Stiefel, den Sie selbst beantragt haben.',
+  'Gemütlichkeit ist nicht verhandelbar.',
+];
+export const news = [
+  'EILMELDUNG: Regierung dementiert, dass die Käfer schon vorher da waren.',
+  'Umfrage: 104 Prozent der Bürger zufrieden. Die restlichen werden noch befragt.',
+  'Wetter: heiter bis Orbitalbeschuss.',
+  'Neue Studie: Soldaten im Taschenformat essen weniger und beschweren sich leiser.',
+  'Gartenzwerge fordern Betriebsrat. Luftwaffe entsendet Schlichter.',
+  'Rentenalter für Pocketdiver bleibt bei 23. Erreicht hat es noch niemand.',
+  'Toaster verweigert Aussage. Beobachter sprechen von verhärteten Krusten.',
+  'Kehrwoche galaxisweit eingeführt. Drei Planeten legen Widerspruch ein, zwei davon gibt es noch.',
+  'Verkehrsfunk: Linie 13 verspätet sich wegen Personen, Käfern und Wracks im Gleisbett.',
+  'Ministerium stellt klar: Der Stiefel war eine Friedensmission.',
+  'Pfandbetrug: Soldat gibt Helm am Automaten ab, erhält 8 Cent und Strafverfahren.',
+  'Lokales: Nachbar mäht am Sonntag. Lupe im Anflug.',
+  'Kultur: „Denen zeigen wir’s“ bleibt auf Platz eins der Charts. Platz zwei wurde verboten.',
+  'Heldenfriedhof zieht um in Schuhkarton. Mehr Platz für alle.',
+];
+export const winLines = ['Planet etwas gemütlicher. Weiter so.', 'Die Vororte sind stolz. Es gibt Kuchen. Nicht für Sie.', 'Hervorragende Arbeit. Ihr Überleben wurde zur Kenntnis genommen.', 'Einsatz erfolgreich. Bitte Schuhe abputzen.', 'Vorbildlich. Ihr Name wird im Rundbrief falsch geschrieben.'];
+export const loseLines = ['Der Einsatz war ein Erfolg, sobald wir die Definition geändert haben.', 'Alle tot. Aber pünktlich.', 'Kein Problem, wir haben Sie in großer Stückzahl.', 'Wir sprechen von einem taktischen Ableben.', 'Ihre Angehörigen erhalten einen Gutschein.'];

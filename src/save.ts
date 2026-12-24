@@ -1,0 +1,8 @@
+import type { Loadout } from './game/types';
+export interface Save { v: number; xp: number; cur: [number, number, number]; owned: string[]; up: Record<string, number>; loadout: Loadout; lib: Record<string, number>; war: number; trained: boolean; set: { music: number; sfx: number; voice: boolean; quality: number; easy: boolean; vibrate: boolean; bots: number; left: boolean }; stats: { missions: number; wins: number; kills: number; deaths: number; ff: number }; order: { day: string; prog: number; done: boolean }; planet: string; diff: number; seen: string[] }
+const def = (): Save => ({ v: 1, xp: 0, cur: [0, 0, 0], owned: ['dienst', 'ordnungsruf', 'luftpost', 'c_rot', 's_gruen'], up: {}, loadout: { primary: 'dienst', strats: ['ordnungsruf', 'luftpost'], suit: 'gruen', cape: 'rot' }, lib: {}, war: 1, trained: false, set: { music: 0.7, sfx: 0.9, voice: true, quality: -1, easy: false, vibrate: true, bots: 2, left: false }, stats: { missions: 0, wins: 0, kills: 0, deaths: 0, ff: 0 }, order: { day: '', prog: 0, done: false }, planet: 'kleingarten', diff: 1, seen: [] });
+const KEY = 'pocketdivers.save';
+function load(): Save { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); const d = def(); if (!s) return d; return { ...d, ...s, set: { ...d.set, ...s.set }, stats: { ...d.stats, ...s.stats }, loadout: { ...d.loadout, ...s.loadout } }; } catch { return def(); } }
+export const save: Save = load();
+export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode: progress lives until the tab closes */ } }
+export function resetSave() { Object.assign(save, def()); persist(); }
