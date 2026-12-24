@@ -111,20 +111,23 @@ export const twists = [
   { id: 'doppelt', name: 'Doppelte Buchführung', brief: 'Jeder Angriff kommt zweimal.' },
   { id: 'ausflug', name: 'Betriebsausflug', brief: 'Eine zweite Feindfraktion ist mitgekommen.' },
 ];
+/** who tags along on a works outing, already known when the mission is offered */
+export const guestOf = (p: Planet, type: string): Faction => { const o = (Object.keys(factions) as Faction[]).filter(k => k !== p.faction); return o[(type.length + p.id.length) % o.length]; };
+export const twistBrief = (id: string, p: Planet, type: string) => id === 'ausflug' ? `Die ${factions[guestOf(p, type)].short} sind mitgekommen.` : twists.find(t => t.id === id)!.brief;
 /** things worth pinning on. The check sees the result and the save after the mission was booked */
 export const medals: { id: string; name: string; desc: string; c: [string, string]; ok: (r: Result, s: Save) => boolean }[] = [
   { id: 'da', name: 'Anwesenheitsnadel', desc: 'Einen Einsatz lebend im Bus beenden.', c: ['#d9342b', '#f5efdc'], ok: r => r.won && !r.stranded },
-  { id: 'fuss', name: 'Wandernadel', desc: 'Den Auftrag erfüllen und den Bus verpassen.', c: ['#3aa050', '#c89a5a'], ok: r => r.stranded === 'alive' },
+  { id: 'fuss', name: 'Wandernadel', desc: 'Den Auftrag erfüllen und dem Bus nachwinken.', c: ['#3aa050', '#c89a5a'], ok: r => r.stranded === 'alive' && r.feats.includes('missed') },
   { id: 'posthum', name: 'Ehrengrab, geteilt', desc: 'Auftrag erfüllt, niemand mehr übrig.', c: ['#1d241f', '#b0b6ac'], ok: r => r.stranded === 'dead' },
   { id: 'tuer', name: 'Fuß in der Tür', desc: 'Mit höchstens drei Sekunden Rest einsteigen.', c: ['#f2c230', '#1d241f'], ok: r => r.feats.includes('door') },
-  { id: 'weste', name: 'Weiße Weste', desc: 'Ab Schwierigkeit 4 ohne einen einzigen Nachruf.', c: ['#f5efdc', '#a8d4f0'], ok: r => r.won && !r.stranded && r.diff >= 4 && r.deaths === 0 },
+  { id: 'weste', name: 'Weiße Weste', desc: 'Ab Schwierigkeit 4 selbst keinen Nachruf brauchen.', c: ['#f5efdc', '#a8d4f0'], ok: r => r.won && !r.stranded && r.diff >= 4 && r.deaths === 0 },
   { id: 'sieben', name: 'Formular 7b in Gold', desc: 'Drei Kollegen in einem Einsatz erledigen. Aus Versehen.', c: ['#f6b3c4', '#a0274a'], ok: r => r.ff >= 3 },
-  { id: 'eigen', name: 'Eigentor des Monats', desc: 'Vom eigenen Antrag getroffen werden.', c: ['#ff6a1a', '#1b5a43'], ok: r => r.feats.includes('self') },
+  { id: 'eigen', name: 'Eigentor des Monats', desc: 'Am eigenen Antrag sterben.', c: ['#ff6a1a', '#1b5a43'], ok: r => r.feats.includes('self') },
   { id: 'dose', name: 'Punktlandung', desc: 'Mit der eigenen Dose einen schweren Gegner oder drei kleine treffen.', c: ['#1b5a43', '#d9342b'], ok: r => r.feats.includes('pod') },
-  { id: 'sammel', name: 'Sammelbescheid', desc: '15 Gegner mit einem Antrag erledigen.', c: ['#5a48c8', '#f2c230'], ok: r => r.feats.includes('mass') },
+  { id: 'sammel', name: 'Sammelbescheid', desc: '15 Gegner mit einem Antrag auf einen Schlag erledigen. Geräte zählen nicht.', c: ['#5a48c8', '#f2c230'], ok: r => r.feats.includes('mass') },
   { id: 'band', name: 'Fließband', desc: '250 Gegner in einem Einsatz.', c: ['#6b7076', '#ff6a1a'], ok: r => r.kills >= 250 },
   { id: 'steuer', name: 'Steuerfahnder', desc: 'Den Steuerflüchtling stellen.', c: ['#e8b84a', '#3a2c10'], ok: r => r.feats.includes('gold') },
-  { id: 'eile', name: 'Feierabend um drei', desc: 'Ab Schwierigkeit 3 in unter zwei Minuten fertig.', c: ['#58b8ff', '#f5efdc'], ok: r => r.won && !r.stranded && r.diff >= 3 && r.time < 120 },
+  { id: 'eile', name: 'Feierabend um drei', desc: 'Ab Schwierigkeit 4 in unter 90 Sekunden fertig.', c: ['#58b8ff', '#f5efdc'], ok: r => r.won && !r.stranded && r.diff >= 4 && r.time < 90 },
   { id: 'chefs', name: 'Betriebsrat', desc: 'Alle drei Chefs freistellen.', c: ['#d9342b', '#f2c230'], ok: (_r, s) => s.bosses.length >= 3 },
   { id: 'jaeger', name: 'Kammerjäger', desc: '2500 Gegner insgesamt.', c: ['#5c7a12', '#1d241f'], ok: (_r, s) => s.stats.kills >= 2500 },
   { id: 'teil', name: 'Verschleißteil', desc: '50 Nachrufe insgesamt.', c: ['#8a8f86', '#d9342b'], ok: (_r, s) => s.stats.deaths >= 50 },

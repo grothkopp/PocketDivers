@@ -202,7 +202,7 @@ export class World {
         #elif STYLE == 2
           float ck = abs(n1.g-0.5); float cr = 1.0-smoothstep(0.0,0.02,ck); col = mix(col, vec3(0.42,0.66,0.85), cr*0.5); gR = mix(0.45,1.5,smoothstep(0.35,0.6,md)); col += step(0.93,n2.a*fine*1.45)*0.25;
         #elif STYLE == 3
-          float ck = abs(n1.g*0.6+n2.r*0.4-0.5); float cr = 1.0-smoothstep(0.0,0.045,ck); float hot = smoothstep(0.5,0.72,n0.g)*(1.0-pth); gEm += vec3(1.0,0.25,0.04)*cr*hot*(0.75+0.5*sin(uTime*1.7+w.x*0.4)); bump += -cr;
+          float ck = abs(n1.g*0.6+n2.r*0.4-0.5); float cr = 1.0-smoothstep(0.0,0.045,ck); float hot = smoothstep(0.5,0.72,n0.g)*(1.0-pth); gEm += vec3(1.0,0.25,0.04)*cr*hot*(0.42+0.25*sin(uTime*1.7+w.x*0.4)); bump += -cr;
         #elif STYLE == 4
           vec2 tl = abs(fract(w/9.0)-0.5); float ln = smoothstep(0.482,0.495,max(tl.x,tl.y)); col *= 1.0-ln*0.45; bump -= ln*0.8; gR = mix(0.35,1.15,smoothstep(0.4,0.62,md)); col *= 0.9+0.2*step(0.5,fract(floor(w.x/9.0+0.5)*0.37+floor(w.y/9.0+0.5)*0.61));
         #elif STYLE == 5
