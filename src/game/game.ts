@@ -11,6 +11,7 @@ import { biomes, type Biome } from './biomes';
 import { World, clamp, RADIUS, type Site } from './world';
 import { weapons, strats, enemies as EDEF, factions, difficulties, capes, suits, type Strat, type Dir, guestOf, type EnemyDef, type Faction } from './data';
 import type { Soldier, Enemy, Bullet, Thrown, Strike, Turret, Pickup, Nest, Pod, MissionCfg, Intent, Result, Weap, Note } from './types';
+import { Act } from './acts';
 import { barks, barkOf, newName, obits, deathBy, pickOne } from './text';
 import { thinkEnemy } from './enemies';
 import { Missions } from './missions';
@@ -75,6 +76,8 @@ export class Game {
   get alive() { return this.soldiers.filter(s => s.mode !== 'dead' && s.mode !== 'gone' && s.mode !== 'pod'); }
   feats = new Set<string>();
   /** second faction on a works outing */
+  /** something the big people do, see acts.ts */
+  private act: Act | null = null; private actT = rr(38, 56);
   private guest: Faction | null = null;
   private only: Faction | null = null;
   note(w: number, s: string) { this.log.push({ t: this.time, w, s }); }
@@ -336,7 +339,7 @@ export class Game {
     for (const n of this.nests) { if (!n.alive) continue; const d = Math.hypot(n.x - p.x, n.z - p.z); if (d < 13) n.seen = true; if (d > 30) continue; n.t -= dt; if (n.t <= 0) { n.t = rr(4.5, 8) / Math.sqrt(this.mul) ; const k = this.spawnGroup(n.x + rr(-1, 1), n.z + 2, 1 + this.mul * 1.6, true, 1.5); if (k) this.fx.dust(n.x, n.z + 2, 5, 2); } }
     this.patrolT -= dt; if (this.patrolT <= 0) { this.patrolT = rr(17, 27) / Math.sqrt(this.mul * over); const q = this.offscreenPoint(20, 30); if (q) this.spawnGroup(q.x, q.z, 3 + 5 * this.mul, true, 3); }
     if (this.goldT > 0 && (this.goldT -= dt) <= 0) { const q = this.offscreenPoint(14, 20); if (this.mission.exitOpen) void 0; else if (!q || !this.spawnEnemy('goldgnome', q.x, q.z)) this.goldT = 4; else { this.hud.toast('Steuerflüchtling gesichtet', 'Goldener Zwerg mit Geldsack. Hinterher!', 'good'); audio.say('goldgnome'); } }
-    this.disaster(p); this.colleagueCalls(dt, p); if (this.ev === 1 || M.busSt > 0) this.breachT = Math.max(this.breachT, 12);
+    this.disaster(p); this.colleagueCalls(dt, p); if (!this.act && this.ev !== 1 && !this.cfg.first && (this.actT -= dt) <= 0 && p.mode === 'ok' && !M.focus && !this.dialOpen && !this.code && !this.bossE && (M.busSt === 0 || (M.busSt === 1 && M.busT > 13))) { this.actT = rr(58, 80); this.act = new Act(this, p.x + rr(-2, 2), p.z + rr(-2, 2), rr(-0.7, 0.7) + (this.b.id !== 'bescherung' && Math.random() < 0.5 ? Math.PI / 2 : 0)); } if (this.ev === 1 || M.busSt > 0) this.breachT = Math.max(this.breachT, 12);
     this.breachT -= dt * (0.45 + this.combat * 0.8); if (this.breachT <= 0 && p.mode === 'ok') { this.breachT = rr(52, 75) / Math.sqrt(this.mul * over); this.breach(); } void M; void F;
   }
   /** once per mission everything comes at the same time, and so does every request */
@@ -373,7 +376,7 @@ export class Game {
     if (this.night > 0) { this.night -= dt; const k = clamp(Math.min(this.night, 3.4 - this.night) * 2, 0, 1); this.R.grade({ ...this.b.grade, exposure: this.b.grade.exposure * (1 - 0.78 * k) }); }
     this.beamOn = false; this.director(dt); this.updatePods(dt); this.playerControl(dt); for (const s of this.soldiers) { if (s.bot) this.botControl(s, dt); this.updateSoldier(s, dt); } if (!this.beamOn) audio.stopLoop();
     if (this.hud.aim) { const a = this.hud.aim; this.fx.mark(a.x, a.z, a.r, a.c, 0.02, 1); this.hud.aim = null; } if (this.phase === 'play' && (this.player.mode === 'ok' || this.player.mode === 'dive')) this.fx.mark(this.player.x, this.player.z, 0.95, 0xffffff, 0, 1);
-    this.updateEnemies(dt); this.updateBullets(dt); this.updateThrown(dt); this.updateParcels(dt); for (let i = this.strikes.length - 1; i >= 0; i--) { const s = this.strikes[i]; s.t += dt; const k = this.stats.kills; this.running = s; const over = runStrike(this, s, dt); this.running = null; s.kills = (s.kills ?? 0) + this.stats.kills - k; if (over) { this.strikes.splice(i, 1); if (s.kills > 14 && s.own && !s.own.bot) this.feats.add('mass'); if (s.kills > 6 && s.own) this.note(2 + s.kills * 0.1, `„${s.s.name}“ von ${s.by} erledigt ${s.kills} Vorgänge auf einmal.`); } }
+    this.updateEnemies(dt); this.updateBullets(dt); this.updateThrown(dt); if (this.act?.update(dt)) this.act = null; this.updateParcels(dt); for (let i = this.strikes.length - 1; i >= 0; i--) { const s = this.strikes[i]; s.t += dt; const k = this.stats.kills; this.running = s; const over = runStrike(this, s, dt); this.running = null; s.kills = (s.kills ?? 0) + this.stats.kills - k; if (over) { this.strikes.splice(i, 1); if (s.kills > 14 && s.own && !s.own.bot) this.feats.add('mass'); if (s.kills > 6 && s.own) this.note(2 + s.kills * 0.1, `„${s.s.name}“ von ${s.by} erledigt ${s.kills} Vorgänge auf einmal.`); } }
     for (let i = this.turrets.length - 1; i >= 0; i--) if (updateTurret(this, this.turrets[i], dt)) this.turrets.splice(i, 1); this.updateMines(); this.updatePickups(dt); this.mission.update(dt);
     if (this.phase === 'over' && this.phaseT > 2.4) this.finish(false); this.soldiers.forEach((s, i) => this.world.push(i, s.x, s.z, s.mode === 'pod' ? 0 : 1.1)); let gi = this.soldiers.length; for (const e of this.enemies) if (gi < 8 && !e.dead && e.y < 1 && (e.def.r > 0.8 || gi < 6)) this.world.push(gi++, e.x, e.z, e.def.r * 1.4 + 0.3); while (gi < 8) this.world.push(gi++, 0, 0, 0);
     this.camera(rdt); this.weather(dt); this.world.update(dt, this.cam.x, this.cam.z); this.fx.update(dt, this.R.cam); this.hit = Math.max(0, this.hit - rdt * 0.9); audio.listener(this.cam.x, this.cam.z, this.player);
@@ -383,7 +386,7 @@ export class Game {
   private camera(dt: number) {
     const c = this.cam, p = this.player, I = this.intent; let tx = p.x, tz = p.z, zoom = 1; const pod = this.steerPod; let ty = this.world.y(p.x, p.z);
     if (pod) { tx = pod.x; tz = pod.z; zoom = 1.0; ty = this.world.y(tx, tz); } if (this.mission.focus) { tx = this.mission.focus.x; tz = this.mission.focus.z; zoom = this.mission.focus.zoom; ty = this.world.y(tx, tz); } const boot = this.strikes.find(k => k.s.id === 'stiefel' && k.t > k.T - 0.7 && k.t < k.T + 1.6); if (boot && !pod && !this.mission.focus) { tx = (tx + boot.x) / 2; tz = (tz + boot.z) / 2; zoom = 1.4; }
-    const lx = p.firing && !pod ? Math.sin(p.aim) * 2.6 : I.mx * 1.6, lz = p.firing && !pod ? Math.cos(p.aim) * 2.0 : I.mz * 1.2; c.lx += (lx - c.lx) * Math.min(1, 3 * dt); c.lz += (lz - c.lz) * Math.min(1, 3 * dt); if (this.bossE && !this.mission.focus && Math.hypot(this.bossE.x - p.x, this.bossE.z - p.z) < 22) zoom = this.bossE.def.id === 'gnomeking' ? 1.3 : 1.18;
+    const lx = p.firing && !pod ? Math.sin(p.aim) * 2.6 : I.mx * 1.6, lz = p.firing && !pod ? Math.cos(p.aim) * 2.0 : I.mz * 1.2; c.lx += (lx - c.lx) * Math.min(1, 3 * dt); c.lz += (lz - c.lz) * Math.min(1, 3 * dt); if (this.bossE && !this.mission.focus && Math.hypot(this.bossE.x - p.x, this.bossE.z - p.z) < 22) zoom = this.bossE.def.id === 'gnomeking' ? 1.3 : 1.18; else if (this.act && !this.mission.focus && !pod) zoom = 1.28;
     const k = 1 - Math.exp(-7 * dt); c.x += (tx - c.x) * k; c.z += (tz - c.z) * k; c.zoom += (zoom - c.zoom) * (1 - Math.exp(-2.6 * dt)); c.shake = Math.max(0, c.shake - dt * 2.2); const sh = c.shake * c.shake * 0.75, t = this.time * 60; const asp = this.R.w / this.R.h, D = 23.5 * c.zoom * (asp < 1.7 ? 1.1 : 1); const cx = c.x + (this.mission.focus ? 0 : c.lx) + Math.sin(t * 1.1) * sh, cz = c.z + (this.mission.focus ? 0 : c.lz) + Math.cos(t * 1.37) * sh; const y = ty * 0.6; const C = this.R.cam; const up = pod && pod.y > 3 ? pod.y - 3 : 0, hi = Math.min(1, up / 30); C.position.set(cx, y + D * (0.80 + hi * 0.1) + up, cz + D * 0.6 * (1 - hi * 0.62)); C.lookAt(cx, y + 0.4 + up, cz - 0.4);
     const F = this.R.scene.fog as THREE.Fog; F.near = this.b.fogNear + (c.zoom - 1) * 24 + up * 0.5; F.far = this.b.fogFar + (c.zoom - 1) * 24 + up * 1.5;
     if (up > 0 && pod) for (let i = 0; i < 3; i++) this.fx.p(pod.x + rr(-9, 9), pod.y + rr(-12, 4), pod.z + rr(-8, 8), { v: [0, 26, 0], life: 0.7, s0: rr(1, 3.2), c: 0xffffff, a: 0.16, k: S.SMOKE }); C.rotation.z += Math.sin(t * 0.9) * sh * 0.02; C.updateMatrixWorld();

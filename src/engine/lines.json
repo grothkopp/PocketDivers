@@ -35,5 +35,11 @@
  "leihgabe": ["Das Ministerium leiht Ihnen den Stiefel. Bitte nicht darunter stehen."],
  "doors": ["Achtung, Türen schließen! Der Fahrer hat gleich Feierabend!"],
  "gone": ["Linie dreizehn ist abgefahren. Nächste Verbindung: Dienstag."],
- "goldgnome": ["Achtung! Goldener Zwerg gesichtet! Er trägt Steuergelder!"]
+ "goldgnome": ["Achtung! Goldener Zwerg gesichtet! Er trägt Steuergelder!"],
+ "act_garten": ["Achtung! Herr Krause mäht. Herr Krause mäht immer sonntags."],
+ "act_sandkasten": ["Achtung, Katze! Sie hält die Wüste für ihre Toilette. Juristisch hat sie recht."],
+ "act_gefrierfach": ["Das Fach wird geöffnet! Jemand hat Hunger! Stellen Sie sich ungewürzt!"],
+ "act_bescherung": ["Achtung, der Baum kippt! Frohes Fest an alle, die links stehen!"],
+ "act_keller": ["Achtung! Im Keller wird gekegelt. Sie sind die Kegel."],
+ "act_grillplatz": ["Achtung! Der Grillmeister wendet. Bitte beide Seiten gleichmäßig."]
 }
