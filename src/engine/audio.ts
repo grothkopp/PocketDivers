@@ -69,7 +69,7 @@ class AudioEngine {
     if (this.queue.length) { if (id.startsWith('breach_')) return; this.queue = this.queue.filter(k => !k.startsWith('breach_')).slice(-1); } this.queue.push(key); this.pump();
   }
   private pumpT = 0;
-  private pump() { clearTimeout(this.pumpT); const now = this.ctx?.currentTime ?? performance.now() / 1000; this.pumpT = window.setTimeout(() => { const k = this.queue.shift(); if (k) this.speak(k); if (this.queue.length) this.pump(); }, Math.max(0, this.talkUntil - now + 0.15) * 1000); }
+  private pump() { clearTimeout(this.pumpT); const now = this.ctx?.currentTime ?? performance.now() / 1000; this.pumpT = window.setTimeout(() => { if (this.paused) { this.pump(); return; } const k = this.queue.shift(); if (k) this.speak(k); if (this.queue.length) this.pump(); }, Math.max(this.paused ? 0.4 : 0, this.talkUntil - now + 0.15) * 1000); }
   private speak(key: string) {
     const c = this.ctx, k = key.lastIndexOf('_'), text = LINES[key.slice(0, k)][+key.slice(k + 1)], clip = VOICE[key], d = clip?.[1] ?? 2.5; this.lastLine = key; this.onCaption?.(text, d);
     const now = c?.currentTime ?? performance.now() / 1000; this.talkUntil = now + d; if (!c || !save.set.voice || !this.vox.buf || c.state !== 'running') return;

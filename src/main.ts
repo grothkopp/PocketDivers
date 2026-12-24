@@ -51,7 +51,7 @@ function launch(cfg: MissionCfg) {
 }
 /** the loading screen goes away, unless the player paused or left in the meantime */
 function begin() { clearTimeout(introT); if (begun || !game || paused) return; begun = true; menu.clear(); audio.music('mission', game.cfg.planet.biome); }
-function quit() { clearTimeout(introT); begun = true; audio.pause(false); hud.detach(); game?.dispose(); game = null; paused = false; preview(menu.planet()); }
+function quit() { clearTimeout(introT); audio.hush(); begun = true; audio.pause(false); hud.detach(); game?.dispose(); game = null; paused = false; preview(menu.planet()); }
 function pause() { if (!game || paused || game.phase === 'over' || game.phase === 'leave') return; paused = true; hud.release(); audio.pause(true); menu.pause(() => { paused = false; last = performance.now(); audio.pause(false); begin(); }, () => { quit(); menu.hq(); }, game.mission.exitOpen && !game.cfg.training && game.mission.busSt < 4 ? () => { paused = false; last = performance.now(); audio.pause(false); game?.finish(true); } : undefined); }
 const upright = () => { if (game && matchMedia('(orientation:portrait) and (max-width:700px)').matches) pause(); };
 let lock: any = null; async function wake() { try { lock ??= await (navigator as any).wakeLock?.request('screen'); lock?.addEventListener('release', () => (lock = null)); } catch { /* optional */ } try { if (!document.fullscreenElement && matchMedia('(pointer:coarse)').matches && document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await (screen.orientation as any).lock?.('landscape'); } } catch { /* iOS and embedded views refuse, the game works without */ } }
