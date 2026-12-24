@@ -196,7 +196,7 @@ function mole() {
 const steel = 0xc3c9cf, black = 0x1e2024, led = 0xff2a2a;
 function mouse() {
   const b = new Build();
-  b.sph(0.5, 0xe6e3da, { p: [0, 0.2, 0], s: [0.85, 0.75, 1.25], gloss: 0.9, seg: 14 });
+  b.sph(0.5, 0xd9603f, { p: [0, 0.2, 0], s: [0.85, 0.75, 1.25], gloss: 0.9, seg: 14 });
   b.box(0.8, 0.16, 1.16, 0x3a3d42, { p: [0, 0.13, 0], bev: 0.07 });
   b.box(0.02, 0.05, 0.6, black, { p: [0, 0.55, 0.3], r: [0.25, 0, 0] }); b.cyl(0.11, 0.11, 0.09, led, { p: [0, 0.52, 0.3], r: [0, 0, PI / 2], emis: 1.8, anim: A.SPIN_X });
   b.box(0.68, 0.05, 0.1, led, { p: [0, 0.1, 0.57], emis: 2 });
