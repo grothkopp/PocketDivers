@@ -4,6 +4,7 @@ import { save } from '../save';
 import { biomes } from '../game/biomes';
 import type { Game } from '../game/game';
 
+declare const __AUDIO__: string;
 type Clip = [number, number];
 interface PlayOpt { x?: number; z?: number; vol?: number; rate?: number }
 const URLS = 'audio/', SFX = sprites.sfx as unknown as Record<string, Clip[]>, VOICE = sprites.voice as unknown as Record<string, Clip>, BARKS = sprites.barks as unknown as Record<string, Clip>, LEN = sprites.music as Record<string, number>, LINES = lines as Record<string, string[]>;
@@ -20,7 +21,7 @@ class Sprite { buf: AudioBuffer | null = null; off = 0; private p: Promise<void>
   load() { return (this.p ??= (async () => { const b = await decode(this.file, this.rate); const d = b.getChannelData(0); const n = Math.min(d.length, b.sampleRate * 0.4); let i = 0; while (i < n && Math.abs(d[i]) < 0.4) i++; this.off = i < n ? i / b.sampleRate : 0.1; this.buf = b; })().catch(() => { this.p = null; })); } }
 /** decodes without a running context, so everything can load before the first tap */
 async function decode(file: string, rate = 44100): Promise<AudioBuffer> {
-  const r = await fetch(URLS + file + '.mp3'); if (!r.ok) throw new Error(file); const a = await r.arrayBuffer(); const O = (window as any).OfflineAudioContext ?? (window as any).webkitOfflineAudioContext; const o = new O(1, 1, rate); return new Promise((ok, no) => { const p = o.decodeAudioData(a, ok, no); p?.catch?.(no); });
+  const r = await fetch(`${URLS}${file}.mp3?${__AUDIO__}`); if (!r.ok) throw new Error(file); const a = await r.arrayBuffer(); const O = (window as any).OfflineAudioContext ?? (window as any).webkitOfflineAudioContext; const o = new O(1, 1, rate); return new Promise((ok, no) => { const p = o.decodeAudioData(a, ok, no); p?.catch?.(no); });
 }
 
 class AudioEngine {
@@ -71,7 +72,7 @@ class AudioEngine {
     const now = c?.currentTime ?? performance.now() / 1000; this.talkUntil = now + d; if (!c || !save.set.voice || !this.vox.buf || c.state !== 'running') return;
     this.clip(this.vox, clip, this.voxB, 1); for (const [g, v] of [[this.duck, 0.42], [this.duckS, 0.62]] as const) { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(v, now, 0.06); g.gain.setTargetAtTime(1, now + d - 0.35, 0.22); }
   }
-  hush() { this.queue = []; }
+  hush() { this.queue = []; this.talkUntil = 0; }
   /** soldiers are seven centimetres tall and sound like it */
   bark(text: string, id: number, x: number, z: number) { const c = this.ctx, k = BARKS[text]; if (!c || !k || !save.set.voice || !this.brk.buf || c.state !== 'running' || c.currentTime < this.barkUntil) return; const dx = x - this.L.x, d = Math.hypot(dx, z - this.L.z); if (d > 20) return; this.barkUntil = c.currentTime + k[1] + 0.3; const busy = c.currentTime < this.talkUntil; this.clip(this.brk, k, this.sfxB, (busy ? 0.45 : 0.95) / (1 + (d / 18) ** 2), [1, 0.9, 1.1, 1.2][id % 4], Math.max(-0.6, Math.min(0.6, dx / 22))); }
 

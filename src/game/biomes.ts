@@ -80,7 +80,7 @@ export const biomes: Record<string, Biome> = {
     id: 'bescherung', ground: [0xf3f1f4, 0xe2e4f0, 0xcfd6ea], path: 0xb98a5c, hazard: 0x8a5a34, hazardGlow: 0, style: 5, rough: 0.92,
     grass: { dens: 0.1, h: 0.7, w: 0.045, root: 0x2f6f3e, tip: 0x6fae6a, bend: 0.2 },
     sun: 0xffcf95, sunI: 2.5, sunDir: [-0.6, 0.55, 0.42], sky: 0x8a9ae0, gnd: 0xb06a3a, hemiI: 1.05, env: 0.5, fog: 0x6f6590, fogNear: 28, fogFar: 64, rim: 0xffc07a, rimK: 0.5,
-    grade: G({ exposure: 0.78, sat: 1.28, contrast: 1.18, bloom: 0.8, vignette: 1.2 }), weather: 'snow', weatherCol: 0xffffff, hills: 1.3,
+    grade: G({ exposure: 0.67, sat: 1.28, contrast: 1.18, bloom: 0.8, vignette: 1.2 }), weather: 'snow', weatherCol: 0xffffff, hills: 1.3,
     small: [['walnut', 3, 0.5, 0.8], ['gingerbread', 1.4, 0.7, 1], ['firtwig', 3, 0.6, 1]],
     mid: [['baubleRed', 2, 0.6, 1], ['baubleBlue', 2, 0.6, 1], ['baubleGold', 2, 0.6, 1], ['candycane', 3, 0.8, 1.1], ['candle', 3, 0.7, 1], ['gingerbread', 1, 1.2, 1.5]],
     big: [['presentA', 2, 0.9, 1.2], ['presentB', 2, 0.9, 1.2], ['presentC', 2, 0.9, 1.2], ['cinnamon', 1.4, 1.2, 1.7], ['snowmound', 1.4, 1, 1.6]],

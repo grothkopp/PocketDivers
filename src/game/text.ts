@@ -10,7 +10,7 @@ export const barks: Record<string, string[]> = {
   sorry: ['Entschuldigung!', 'Du standest im Weg!', 'War das deins?', 'Kommt nicht wieder vor!'],
   strike: ['Antrag ist raus!', 'Deckung, wird genehmigt!', 'Von oben kommt Hilfe!', 'Kopf einziehen!'],
   spawn: ['Erster Arbeitstag!', 'Wo ist die Kantine?', 'Ich bin nur Vertretung!', 'Mir wurde Homeoffice versprochen!', 'Bin ich hier richtig?'],
-  idle: ['Riecht nach Rasen hier.', 'Meine Mutter ist stolz. Sagt sie.', 'Wie groß war ich nochmal vorher?', 'Hat jemand Pfand?', 'Ich hab noch elf Tage Resturlaub.', 'Früher passte ich in ein Auto.', 'Sind wir sicher, dass die Käfer riesig sind?', 'Mein Vertrag endet heute. So oder so.'],
+  idle: ['Riecht nach Rasen hier.', 'Meine Mutter ist stolz. Sagt sie.', 'Wie groß war ich nochmal vorher?', 'Hat jemand Pfand?', 'Ich hab noch elf Tage Resturlaub.', 'Früher passte ich in ein Auto.', 'Sind wir sicher, dass die Käfer riesig sind?', 'Mein Vertrag endet heute. So oder so.', 'Ich hab das Kleingedruckte gelesen. Wir sind das Kleingedruckte.', 'Sind wir eigentlich die Guten? Frage für einen Kollegen.'],
   nade: ['Granate, mit Anlage!', 'Obacht!', 'Eine Kleinigkeit für euch!'],
   loot: ['Pfand!', 'Das nehm ich mit!', 'Beweismittel. Meins.'],
   boss: ['Das ist aber ein großer.', 'Ich möchte bitte kündigen!', 'Wer hat den reingelassen?'],
@@ -18,8 +18,8 @@ export const barks: Record<string, string[]> = {
   gnome: ['Nicht wegschauen!', 'Der stand eben noch woanders!', 'Der Zwerg hat geblinzelt!'],
   drink: ['Prost!', 'Rein medizinisch!', 'Auf ex!'],
 };
-export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'ist ab sofort Dünger.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.'];
-export const deathBy: Record<string, string> = { ant: 'Todesursache: Ameise, handelsüblich.', strike: 'Todesursache: eigener Antrag, bewilligt.', nade: 'Todesursache: eigene Granate.', kollege: 'Todesursache: Kollege.', alarmclock: 'Todesursache: aufgestanden.', gnome: 'Todesursache: weggeschaut.', mouse: 'Todesursache: Doppelklick.', toaster: 'Todesursache: Frühstück.', wasp: 'Todesursache: Pflaumenkuchen in der Nähe.', stiefel: 'Todesursache: Schuhgröße 46.', hazard: 'Todesursache: Bodenbeschaffenheit.', dungbeetle: 'Todesursache: Mist.', flamingo: 'Todesursache: Gartendekoration.', bricks: 'Todesursache: barfuß.', vacuum: 'Todesursache: Hausputz.', mole: 'Todesursache: Tiefbau.', stapler: 'Todesursache: abgeheftet.', angler: 'Todesursache: Petri Heil.', barrow: 'Todesursache: Verkehrsunfall mit Schubkarre.', gnomeking: 'Todesursache: Monarchie.', lupe: 'Todesursache: Physikunterricht.', bus: 'Todesursache: ÖPNV.' };
+export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'ist ab sofort Dünger.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.', 'wurde in den Bestand „Sonstiges“ überführt.', 'wird in zwei Umschlägen zurückgeschickt.', 'hatte noch Kuchen im Kühlschrank. Hatte.'];
+export const deathBy: Record<string, string> = { ant: 'Todesursache: Ameise, handelsüblich.', strike: 'Todesursache: eigener Antrag, bewilligt.', nade: 'Todesursache: eigene Granate.', kollege: 'Todesursache: Kollege.', alarmclock: 'Todesursache: aufgestanden.', gnome: 'Todesursache: weggeschaut.', mouse: 'Todesursache: Doppelklick.', toaster: 'Todesursache: Frühstück.', wasp: 'Todesursache: Pflaumenkuchen in der Nähe.', stiefel: 'Todesursache: Schuhgröße 46.', hazard: 'Todesursache: Bodenbeschaffenheit.', fireant: 'Todesursache: Ameise, scharf.', stinkbug: 'Todesursache: Raumklima.', spider: 'Todesursache: wollte sie mit dem Glas raustragen.', stagbeetle: 'Todesursache: stand unter Naturschutz. Der Käfer.', drone: 'Todesursache: Geschenk für Kinder ab 8.', razor: 'Todesursache: Nassrasur, trocken.', lantern: 'Todesursache: Erleuchtung.', dungbeetle: 'Todesursache: Mist.', flamingo: 'Todesursache: Gartendekoration.', bricks: 'Todesursache: barfuß.', vacuum: 'Todesursache: Hausputz.', mole: 'Todesursache: Tiefbau.', stapler: 'Todesursache: abgeheftet.', angler: 'Todesursache: Petri Heil.', barrow: 'Todesursache: Verkehrsunfall mit Schubkarre.', gnomeking: 'Todesursache: Monarchie.', lupe: 'Todesursache: Physikunterricht.', bus: 'Todesursache: ÖPNV.' };
 
 export const tips = [
   'Die Käfer sind nicht riesig. Diese Information ist geheim. Bitte vergessen Sie sie.',
@@ -41,6 +41,13 @@ export const tips = [
   'Sollten Sie sterben, bleiben Sie bitte liegen. Der Nachrücker findet Sie.',
   'Stehen Sie nie unter einem Stiefel, den Sie selbst beantragt haben.',
   'Gemütlichkeit ist nicht verhandelbar.',
+  'Ihre Tapferkeitsurkunde liegt bereit. Der Drucker ist gefallen.',
+  'Zivile Opfer gibt es nicht. Wer getroffen wurde, war dienstlich dort.',
+  'Ihre Meinung ist uns wichtig. Sie liegt Ihrer Akte bei.',
+  'Kapitulieren können Sie in Zimmer 204, dienstags von 9 bis 9 Uhr.',
+  'Weichen Sie im letzten Moment aus, füllt sich Ihr Magazin von selbst. Die Rechtsabteilung prüft, wie.',
+  'Rennt ein Panzerkäfer gegen einen Stein, hat er kurz keine Panzerung. Und Kopfweh.',
+  'Ein goldener Zwerg flieht mit Steuergeldern. Bitte sichern Sie das Geld. Den Zwerg nicht.',
 ];
 export const news = [
   'EILMELDUNG: Regierung dementiert, dass die Käfer schon vorher da waren.',
@@ -57,6 +64,10 @@ export const news = [
   'Lokales: Nachbar mäht am Sonntag. Lupe im Anflug.',
   'Kultur: „Denen zeigen wir’s“ bleibt auf Platz eins der Charts. Platz zwei wurde verboten.',
   'Heldenfriedhof zieht um in Schuhkarton. Mehr Platz für alle.',
+  'Verteidigungshaushalt verdoppelt. Soldaten zum Ausgleich halbiert.',
+  'Friedensverhandlungen gescheitert: Gegenseite war verhandlungsbereit.',
+  'Ministerium: Bei uns gibt es keine Propaganda. Es gibt nur sehr gute Nachrichten.',
+  'Denkmal für den unbekannten Soldaten enthüllt. Name war bekannt, Tafel zu klein.',
 ];
-export const winLines = ['Planet etwas gemütlicher. Weiter so.', 'Die Vororte sind stolz. Es gibt Kuchen. Nicht für Sie.', 'Hervorragende Arbeit. Ihr Überleben wurde zur Kenntnis genommen.', 'Einsatz erfolgreich. Bitte Schuhe abputzen.', 'Vorbildlich. Ihr Name wird im Rundbrief falsch geschrieben.'];
-export const loseLines = ['Der Einsatz war ein Erfolg, sobald wir die Definition geändert haben.', 'Alle tot. Aber pünktlich.', 'Kein Problem, wir haben Sie in großer Stückzahl.', 'Wir sprechen von einem taktischen Ableben.', 'Ihre Angehörigen erhalten einen Gutschein.'];
+export const winLines = ['Planet etwas gemütlicher. Weiter so.', 'Die Vororte sind stolz. Es gibt Kuchen. Nicht für Sie.', 'Hervorragende Arbeit. Ihr Überleben wurde zur Kenntnis genommen.', 'Einsatz erfolgreich. Bitte Schuhe abputzen.', 'Vorbildlich. Ihr Name wird im Rundbrief falsch geschrieben.', 'Sieg! Der Planet gehört jetzt uns. Wir haben noch keine Idee, wofür.', 'Sie leben noch. Bitte klären Sie das mit der Personalabteilung.'];
+export const loseLines = ['Der Einsatz war ein Erfolg, sobald wir die Definition geändert haben.', 'Alle tot. Aber pünktlich.', 'Kein Problem, wir haben Sie in großer Stückzahl.', 'Wir sprechen von einem taktischen Ableben.', 'Ihre Angehörigen erhalten einen Gutschein.', 'Ihr Opfer war nicht umsonst. Es kostete 4,80 pro Person.'];

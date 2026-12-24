@@ -14,9 +14,9 @@ function towel(a: number, b: number) {
 /** Articulated soldier with a tea towel for a cape. */
 export class Trooper {
   root = new THREE.Group(); spin = new THREE.Group(); upper = new THREE.Group(); private legs: THREE.Mesh[]; private arms: THREE.Mesh[]; private head: THREE.Mesh; gun: THREE.Mesh; private battery: THREE.Mesh | null = null;
-  state = { value: new THREE.Vector4() }; private phase = 0; private cape: THREE.Mesh; private chain: THREE.Vector3[] = []; private vel: THREE.Vector3[] = []; private gunId = ''; recoil = 0; private mats: THREE.Material[] = []; private bob = 0;
+  state = { value: new THREE.Vector4() }; private phase = 0; private cape: THREE.Mesh; private chain: THREE.Vector3[] = []; private vel: THREE.Vector3[] = []; private gunId = ''; recoil = 0; private mats: THREE.Material[] = []; private geos: THREE.BufferGeometry[] = []; private bob = 0;
   constructor(skin: Skin, cape: { a: number; b: number }) {
-    const p = soldierParts(skin), { mat, depth } = toyMaterial(false, this.state); this.mats.push(mat, depth);
+    const p = soldierParts(skin), { mat, depth } = toyMaterial(false, this.state); this.mats.push(mat, depth); this.geos.push(p.body, p.head, p.legL, p.legR, p.armL, p.armR);
     const mk = (g: THREE.BufferGeometry, x: number, y: number, z: number, to: THREE.Object3D) => { const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.position.set(x, y, z); to.add(m); return m; };
     this.root.add(this.spin); this.spin.add(this.upper); mk(p.body, 0, 0, 0, this.upper); this.head = mk(p.head, 0, 1.38, 0, this.upper);
     this.legs = [mk(p.legL, -0.15, soldierHip, 0, this.spin), mk(p.legR, 0.15, soldierHip, 0, this.spin)]; this.arms = [mk(p.armL, -0.36, soldierShoulder, 0, this.upper), mk(p.armR, 0.36, soldierShoulder, 0, this.upper)];
@@ -25,7 +25,7 @@ export class Trooper {
     for (let i = 0; i < 7; i++) { this.chain.push(new THREE.Vector3(0, 1.3 - i * 0.16, -0.4)); this.vel.push(new THREE.Vector3()); }
   }
   addTo(s: THREE.Object3D) { s.add(this.root, this.cape); return this; }
-  remove() { this.root.removeFromParent(); this.cape.removeFromParent(); this.mats.forEach(m => m.dispose()); this.cape.geometry.dispose(); ((this.cape.material as any).map as THREE.Texture).dispose(); }
+  remove() { this.root.removeFromParent(); this.cape.removeFromParent(); this.mats.forEach(m => m.dispose()); this.geos.forEach(g => g.dispose()); this.cape.geometry.dispose(); ((this.cape.material as any).map as THREE.Texture).dispose(); }
   setGun(id: string) { if (id === this.gunId) return; this.gunId = id; this.gun.geometry = gunGeo(id); }
   setBattery(g: THREE.BufferGeometry | null) { if (g && !this.battery) { this.battery = new THREE.Mesh(g, this.gun.material); this.battery.position.set(0, 0.95, 0.62); this.battery.rotation.z = Math.PI / 2; this.battery.castShadow = true; this.upper.add(this.battery); this.gun.visible = false; } else if (!g && this.battery) { this.battery.removeFromParent(); this.battery = null; this.gun.visible = true; } }
   set visible(v: boolean) { this.root.visible = v; this.cape.visible = v; }

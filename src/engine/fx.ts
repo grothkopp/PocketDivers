@@ -55,6 +55,7 @@ export class Fx {
   chunks: Chunk[] = []; private cm: THREE.InstancedMesh; decals: THREE.InstancedMesh; private di = 0; private dn = 0; private dex: THREE.InstancedBufferAttribute;
   private marks: THREE.InstancedMesh; private mi = 0; private mex: THREE.InstancedBufferAttribute; beams: Batch; density = 1; shake = 0;
   private lights: { l: THREE.PointLight; t: number; life: number; i: number }[]; private li = 0;
+  private sc: { x: number; z: number; t: number }[] = [];
   world!: World;
   constructor(public scene: THREE.Scene, points: THREE.PointLight[]) {
     const t = atlas(); this.A = new Sprites(900, true, t, 12); this.N = new Sprites(900, false, t, 11); this.group.add(this.A.mesh, this.N.mesh);
@@ -65,14 +66,14 @@ export class Fx {
     this.decals = new THREE.InstancedMesh(dg, dm, 240); this.decals.count = 0; this.decals.frustumCulled = false; this.decals.renderOrder = 2; this.group.add(this.decals);
     // ground markers (telegraphs, zones), rewritten every frame
     const mg = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); this.mex = new THREE.InstancedBufferAttribute(new Float32Array(48 * 4), 4); mg.setAttribute('iE', this.mex);
-    const mm = new THREE.ShaderMaterial({ uniforms: { uTime: shared.uTime }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, vertexShader: `attribute vec4 iE; varying vec2 vU; varying vec4 vC; void main(){ vU=uv*2.0-1.0; vC=iE; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.0); }`, fragmentShader: `uniform float uTime; varying vec2 vU; varying vec4 vC; void main(){ float d=length(vU); if(d>1.0) discard; float fill=vC.a; float edge=smoothstep(0.9,0.94,d)*smoothstep(1.0,0.97,d); float a=atan(vU.y,vU.x); float dash=step(0.35,fract(a*2.5465+uTime*0.6)); float inner=step(d,fill)*0.16; float ring=smoothstep(0.03,0.0,abs(d-fill))*0.5; gl_FragColor=vec4(vC.rgb, edge*dash*0.9+inner+ring+0.05); }` });
+    const mm = new THREE.ShaderMaterial({ uniforms: { uTime: shared.uTime }, transparent: true, depthWrite: false, depthTest: false, vertexShader: `attribute vec4 iE; varying vec2 vU; varying vec4 vC; void main(){ vU=uv*2.0-1.0; vC=iE; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.0); }`, fragmentShader: `uniform float uTime; varying vec2 vU; varying vec4 vC; void main(){ float d=length(vU); if(d>1.0) discard; float fill=vC.a; float edge=smoothstep(0.89,0.92,d)*smoothstep(0.985,0.96,d); float dark=smoothstep(0.83,0.89,d)*smoothstep(1.0,0.97,d)*0.42; float a=atan(vU.y,vU.x); float dash=step(0.35,fract(a*2.5465+uTime*0.6)); float inner=step(d,fill)*0.2; float ring=smoothstep(0.035,0.0,abs(d-fill))*step(0.02,fill)*0.6; float hot=clamp(edge*dash*0.95+ring+inner+0.08,0.0,1.0); float al=max(hot,dark); gl_FragColor=vec4(vC.rgb*mix(0.12,1.0,hot/al), al); }` });
     this.marks = new THREE.InstancedMesh(mg, mm, 48); this.marks.frustumCulled = false; this.marks.renderOrder = 3; this.group.add(this.marks);
     const beamG = new Build().cyl(1, 1, 1, 0xffffff, { p: [0, 0, 0.5], r: [Math.PI / 2, 0, 0], seg: 6, emis: 1, ao: 0 }).done(); this.beams = new Batch(beamG, 40, { cast: false, receive: false });
     const bm = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); (this.beams.mesh as any).material = bm; this.beams.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(120), 3); this.beams.mesh.renderOrder = 10; this.group.add(this.beams.mesh);
     this.lights = points.map(l => ({ l, t: 0, life: 1, i: 0 }));
     scene.add(this.group);
   }
-  reset(w: World) { this.world = w; this.ps.length = 0; this.chunks.length = 0; this.di = this.dn = 0; this.decals.count = 0; this.shake = 0; for (const l of this.lights) { l.t = 0; l.l.intensity = 0; } }
+  reset(w: World) { this.world = w; this.ps.length = 0; this.chunks.length = 0; this.sc.length = 0; this.di = this.dn = 0; this.decals.count = 0; this.shake = 0; for (const l of this.lights) { l.t = 0; l.l.intensity = 0; } }
 
   p(x: number, y: number, z: number, o: PO) {
     if (this.ps.length > 1500) return; const q = this.pool.pop() ?? ({} as P), v = o.v; q.x = x; q.y = y; q.z = z; q.vx = v ? v[0] : 0; q.vy = v ? v[1] : 0; q.vz = v ? v[2] : 0; q.t = 0; q.life = o.life ?? 0.6; q.s0 = o.s0 ?? 0.4; q.s1 = o.s1 ?? q.s0;
@@ -95,13 +96,13 @@ export class Fx {
   dust(x: number, z: number, n: number, pow = 1.5, s = 0.8) { const y = this.world.y(x, z) + 0.15, c = this.world.b.dust; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; this.p(x, y, z, { v: [Math.cos(a) * pow * rr(0.3, 1), rr(0.2, 0.9), Math.sin(a) * pow * rr(0.3, 1)], life: rr(0.4, 0.9), s0: s * 0.4, s1: s * 1.4, c, a: 0.38, k: S.SMOKE, drag: 3 }); } }
   explosion(x: number, y: number, z: number, r: number, o: { col?: number; smoke?: number; chunks?: number; scorch?: boolean } = {}) {
     const k = r / 3, d = this.density, col = o.col ?? 0xffa040;
-    this.p(x, y + 0.4 * k, z, { life: 0.09, s0: r * 2.2, s1: r * 2.8, c: 0xffffff, glow: 6, add: true });
+    this.p(x, y + 0.4 * k, z, { life: 0.1, s0: Math.min(r * 1.1, 4.4), s1: Math.min(r * 1.6, 6), c: 0xffe2a0, glow: 3.2, add: true });
     this.p(x, y + 0.2, z, { life: 0.35, s0: r * 0.8, s1: r * 3.0, c: 0xffe0b0, glow: 1.2, a: 0.7, add: true, k: S.RING });
     for (let i = 0; i < 9 * d + 5 * k; i++) { const a = Math.random() * 6.28, v = rr(1, 7) * k; this.p(x, y + 0.3, z, { v: [Math.cos(a) * v, rr(1, 6) * k, Math.sin(a) * v], life: rr(0.25, 0.55), s0: rr(0.8, 1.5) * k, s1: rr(1.4, 2.4) * k, c: 0xfff0b0, c1: 0xff3a08, glow: 3.2, add: true, k: S.SMOKE, drag: 5, spin: rr(-2, 2) }); }
     for (let i = 0; i < 9 * d + 5 * k; i++) { const a = Math.random() * 6.28, v = rr(0.5, 5) * k; this.p(x, y + 0.4, z, { v: [Math.cos(a) * v, rr(1, 5) * k, Math.sin(a) * v], life: rr(0.9, 1.9), s0: rr(0.7, 1.3) * k, s1: rr(2, 3.6) * k, c: 0x4a423c, c1: o.smoke ?? 0x8a8078, a: 0.62, k: S.SMOKE, drag: 3.2, spin: rr(-1, 1), delay: 0.06 }); }
     this.sparks(x, y + 0.4, z, Math.round(10 * d * k + 4), col, 9 * Math.sqrt(k)); this.light(x, y + 1.6, z, col, 160 * k, 0.4, 9 + r * 4);
     this.chunk(x, y + 0.2, z, Math.round((o.chunks ?? 7) * d * Math.min(2, k + 0.3)), this.world.b.ground[2], 0.22 * Math.sqrt(k), 6.5 * Math.sqrt(k), 1.3);
-    if (o.scorch !== false && y < this.world.y(x, z) + 1.2) { this.decal(x, z, r * 2.3, 0x120d0a, 0.72); this.world.scorch(x, z, r * 0.95); }
+    if (o.scorch !== false && y < this.world.y(x, z) + 1.2) { if (!this.sc.some(q => Math.hypot(q.x - x, q.z - z) < r * 0.55 && q.t > shared.uTime.value - 25)) { this.decal(x, z, r * 2.5, 0x120d0a, 0.62, S.SMOKE); this.decal(x, z, r * 1.5, 0x120d0a, 0.4, S.SMOKE); this.sc.push({ x, z, t: shared.uTime.value }); if (this.sc.length > 40) this.sc.shift(); } this.world.scorch(x, z, r * 0.95); }
   }
   fire(x: number, y: number, z: number, s = 1) { this.p(x + rr(-0.3, 0.3) * s, y, z + rr(-0.3, 0.3) * s, { v: [rr(-0.4, 0.4), rr(1.4, 3), rr(-0.4, 0.4)], life: rr(0.3, 0.65), s0: rr(0.6, 1.1) * s, s1: 0.15 * s, c: 0xffd060, c1: 0xff3000, glow: 2.6, add: true, k: S.FLAME, rot: rr(-0.4, 0.4) }); if (Math.random() < 0.15) this.p(x, y + 1, z, { v: [0.3, 2, 0], life: 1.2, s0: 0.5 * s, s1: 1.6 * s, c: 0x2a2522, a: 0.35, k: S.SMOKE }); }
 

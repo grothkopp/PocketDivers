@@ -58,11 +58,14 @@ export class World {
     this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter; this.upload();
     this.ground = this.makeGround(); this.group.add(this.ground);
     this.makeGrass();
+    // what lies beyond, only visible from the falling can
+    const far = this.far = new THREE.Mesh(new THREE.RingGeometry(60, 420, 40, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: b.ground[1], roughness: 1 })); far.position.y = 7.6; this.group.add(far);
     this.light();
     this.rebuildBlocked();
     R.scene.add(this.group);
   }
 
+  private far!: THREE.Mesh;
   private light() {
     const { R, b } = this;
     R.sun.color.setHex(b.sun); R.sun.intensity = b.sunI; R.hemi.color.setHex(b.sky); R.hemi.groundColor.setHex(b.gnd); R.hemi.intensity = b.hemiI;
@@ -259,11 +262,11 @@ export class World {
     const R = this.R; R.sun.target.position.set(cx, 0, cz); const d = this.b.sunDir; R.sun.position.set(cx + d[0] * 45, d[1] * 45, cz + d[2] * 45);
     if (this.visDirty || Math.hypot(cx - this.lastVis.x, cz - this.lastVis.y) > 2.5) {
       this.visDirty = false; this.lastVis.set(cx, cz); for (const b of this.batches.values()) b.begin();
-      for (const p of this.props) { if (!p.alive || Math.abs(p.x - cx) > 27 + p.s * 2 || p.z - cz > 17 + p.s * 2 || p.z - cz < -30) continue; let b = this.batches.get(p.kind); if (!b) { b = new Batch(props[p.kind].make(), 90); this.batches.set(p.kind, b); this.group.add(b.mesh); } b.add(p.m, 0, 0, 0, 0); }
+      for (const p of this.props) { if (!p.alive || Math.abs(p.x - cx) > 27 + p.s * 2 || p.z - cz > 17 + p.s * 2 || p.z - cz < -30) continue; let b = this.batches.get(p.kind); if (!b) { b = new Batch(props[p.kind].make(), 90, { fade: true }); this.batches.set(p.kind, b); this.group.add(b.mesh); } b.add(p.m, 0, 0, 0, 0); }
       for (const b of this.batches.values()) b.end();
     }
   }
-  dispose() { this.R.scene.remove(this.group); for (const b of this.batches.values()) b.dispose(); this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); if (this.grass) { this.grass.geometry.dispose(); (this.grass.material as THREE.Material).dispose(); } this.tex.dispose(); }
+  dispose() { this.R.scene.remove(this.group); this.far.geometry.dispose(); (this.far.material as THREE.Material).dispose(); for (const b of this.batches.values()) b.dispose(); this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); if (this.grass) { this.grass.geometry.dispose(); (this.grass.material as THREE.Material).dispose(); } this.tex.dispose(); }
 }
 export const clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 export function segDist(x: number, z: number, a: [number, number], b: [number, number]) { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
