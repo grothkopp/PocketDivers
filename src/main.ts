@@ -41,7 +41,7 @@ function drawDio(dt: number) {
 
 const menu = new Menu(ui, {
   preview, restyle: () => { if (dio) { dio.t.remove(); dio.t = mkTrooper(); } }, settings: () => applyQ(),
-  launch: cfg => { menu.loading(cfg); audio.music('drop'); wake(); setTimeout(() => launch(cfg), 60); },
+  launch: cfg => { audio.hush(); menu.loading(cfg); audio.music('drop'); wake(); setTimeout(() => launch(cfg), 60); },
 });
 function launch(cfg: MissionCfg) {
   dropDio(); game?.dispose(); game = new Game(R, fx, cfg, hud); hud.attach(game); hud.onPause = pause; R.fx.fade = 1; paused = false; (window as any).game = game;

@@ -71,7 +71,7 @@ class AudioEngine {
     const now = c?.currentTime ?? performance.now() / 1000; this.talkUntil = now + d; if (!c || !save.set.voice || !this.vox.buf || c.state !== 'running') return;
     this.clip(this.vox, clip, this.voxB, 1); for (const [g, v] of [[this.duck, 0.42], [this.duckS, 0.62]] as const) { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(v, now, 0.06); g.gain.setTargetAtTime(1, now + d - 0.35, 0.22); }
   }
-  hush() { this.queue = []; }
+  hush() { this.queue = []; this.talkUntil = 0; }
   /** soldiers are seven centimetres tall and sound like it */
   bark(text: string, id: number, x: number, z: number) { const c = this.ctx, k = BARKS[text]; if (!c || !k || !save.set.voice || !this.brk.buf || c.state !== 'running' || c.currentTime < this.barkUntil) return; const dx = x - this.L.x, d = Math.hypot(dx, z - this.L.z); if (d > 20) return; this.barkUntil = c.currentTime + k[1] + 0.3; const busy = c.currentTime < this.talkUntil; this.clip(this.brk, k, this.sfxB, (busy ? 0.45 : 0.95) / (1 + (d / 18) ** 2), [1, 0.9, 1.1, 1.2][id % 4], Math.max(-0.6, Math.min(0.6, dx / 22))); }
 

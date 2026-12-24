@@ -111,7 +111,7 @@ export class Game {
     s.hp = 0; s.mode = 'dead'; s.mt = 0; if (!s.kvx && !s.kvz) { s.kvx = rr(-3, 3); s.kvz = rr(-3, 3); } s.vy = Math.max(s.vy, 5); if (s.y < 0.05) s.y = 0.05; if (s.carry) this.dropBattery(s);
     this.fx.splat(s.x, this.world.y(s.x, s.z) + 1, s.z, 0xb01818, 14); this.fx.decal(s.x, s.z, 2.2, 0x6a0c0c, 0.8); audio.play('death', { x: s.x, z: s.z });
     if (from && !from.bot && s.bot) this.stats.ff++; if (!s.bot) { this.stats.deaths++; this.steerPod = null; this.armed = null; this.dialOpen = false; this.code = null; this.dial = []; this.hud.dialReset(); this.slow = 0.5; }
-    const cz = from && from !== s ? deathBy.kollege : deathBy[cause]; this.stats.dead.push(s.name); this.hud.obit(s.name, pickOne(obits), cz); this.lastHurt = cz ?? '';
+    const cz = from && from !== s ? deathBy.kollege : deathBy[cause]; this.stats.dead.push(s.name); if (!s.bot) this.hud.obit(s.name, pickOne(obits), cz); this.lastHurt = cz ?? '';
     if (!s.bot) { const l = this.loot; (['loot0', 'loot1', 'loot2'] as const).forEach((k, i) => { if (l[i] > 0) this.pickups.push({ kind: k, x: s.x, z: s.z, y: 1, vy: 6, vx: rr(-2, 2), vz: rr(-2, 2), t: 300, val: l[i], delay: 1 }); }); this.loot = [0, 0, 0]; if (s.weaps[1]) this.pickups.push({ kind: 'weapon', x: s.x, z: s.z, y: 1, vy: 6, vx: 2, vz: 1, t: 120, val: 0, w: s.weaps[1], delay: 1 }); }
     s.respawn = s.bot ? 14 : 2.6;
   }
