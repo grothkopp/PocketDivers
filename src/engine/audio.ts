@@ -21,7 +21,7 @@ class Sprite { buf: AudioBuffer | null = null; off = 0; private p: Promise<void>
   load() { return (this.p ??= (async () => { const b = await decode(this.file, this.rate); const d = b.getChannelData(0); const n = Math.min(d.length, b.sampleRate * 0.4); let i = 0; while (i < n && Math.abs(d[i]) < 0.4) i++; this.off = i < n ? i / b.sampleRate : 0.1; this.buf = b; })().catch(() => { this.p = null; })); } }
 /** decodes without a running context, so everything can load before the first tap */
 async function decode(file: string, rate = 44100): Promise<AudioBuffer> {
-  const r = await fetch(`${URLS}${file}.mp3?${__AUDIO__}`); if (!r.ok) throw new Error(file); const a = await r.arrayBuffer(); const O = (window as any).OfflineAudioContext ?? (window as any).webkitOfflineAudioContext; const o = new O(1, 1, rate); return new Promise((ok, no) => { const p = o.decodeAudioData(a, ok, no); p?.catch?.(no); });
+  const r = await fetch(`${URLS}${file}.mp3?${__AUDIO__}`); if (!r.ok) throw new Error(file); const a = await r.arrayBuffer(); const O = (window as any).OfflineAudioContext ?? (window as any).webkitOfflineAudioContext; let o: OfflineAudioContext; try { o = new O(1, 1, rate); } catch { o = new O(1, 1, 44100); } return new Promise((ok, no) => { const p = o.decodeAudioData(a, ok, no); p?.catch?.(no); });
 }
 
 class AudioEngine {

@@ -23,7 +23,7 @@ export interface Pod { x: number; z: number; y: number; vy: number; who: Soldier
 export interface Loadout { primary: string; strats: string[]; suit: string; cape: string }
 export interface MissionCfg { planet: Planet; type: MissionType; diff: number; seed: number; loadout: Loadout; up: Record<string, number>; bots: number; training?: boolean; easyCodes: boolean; auto?: boolean; twist?: string; /** very first mission: the ministry lends the boot */ first?: boolean }
 export interface Intent { mx: number; mz: number; aiming: boolean; ax: number; az: number; fire: boolean; autoAim: boolean }
-export interface Result { won: boolean; time: number; kills: number; deaths: number; shots: number; hits: number; ff: number; loot: [number, number, number]; nests: number; stratUses: number; mainDone: number; mainTotal: number; diff: number; planet: string; type: MissionType; dead: string[]; /** job done, bus missed */ stranded?: 'alive' | 'dead'; log: Note[] }
+export interface Result { won: boolean; time: number; kills: number; deaths: number; shots: number; hits: number; ff: number; loot: [number, number, number]; nests: number; stratUses: number; mainDone: number; mainTotal: number; diff: number; planet: string; type: MissionType; dead: string[]; /** job done, bus missed */ stranded?: 'alive' | 'dead'; log: Note[]; feats: string[] }
 /** one line of the report: time, weight, text */
 export interface Note { t: number; w: number; s: string }
 export type { Dir };
