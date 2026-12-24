@@ -1,3 +1,5 @@
+import type { Result } from './types';
+import type { Save } from '../save';
 export type Faction = 'krabbler' | 'geraete' | 'zwerge';
 export type Dir = 'U' | 'D' | 'L' | 'R';
 
@@ -107,6 +109,27 @@ export const twists = [
   { id: 'amtshilfe', name: 'Amtshilfe', brief: 'Anträge laden doppelt so schnell.' },
   { id: 'haftung', name: 'Haftungsausschluss', brief: 'Explosionen fallen 40 % größer aus. Alle.' },
   { id: 'doppelt', name: 'Doppelte Buchführung', brief: 'Jeder Angriff kommt zweimal.' },
+  { id: 'ausflug', name: 'Betriebsausflug', brief: 'Eine zweite Feindfraktion ist mitgekommen.' },
+];
+/** things worth pinning on. The check sees the result and the save after the mission was booked */
+export const medals: { id: string; name: string; desc: string; c: [string, string]; ok: (r: Result, s: Save) => boolean }[] = [
+  { id: 'da', name: 'Anwesenheitsnadel', desc: 'Einen Einsatz lebend im Bus beenden.', c: ['#d9342b', '#f5efdc'], ok: r => r.won && !r.stranded },
+  { id: 'fuss', name: 'Wandernadel', desc: 'Den Auftrag erfüllen und den Bus verpassen.', c: ['#3aa050', '#c89a5a'], ok: r => r.stranded === 'alive' },
+  { id: 'posthum', name: 'Ehrengrab, geteilt', desc: 'Auftrag erfüllt, niemand mehr übrig.', c: ['#1d241f', '#b0b6ac'], ok: r => r.stranded === 'dead' },
+  { id: 'tuer', name: 'Fuß in der Tür', desc: 'Mit höchstens drei Sekunden Rest einsteigen.', c: ['#f2c230', '#1d241f'], ok: r => r.feats.includes('door') },
+  { id: 'weste', name: 'Weiße Weste', desc: 'Ab Schwierigkeit 4 ohne einen einzigen Nachruf.', c: ['#f5efdc', '#a8d4f0'], ok: r => r.won && !r.stranded && r.diff >= 4 && r.deaths === 0 },
+  { id: 'sieben', name: 'Formular 7b in Gold', desc: 'Drei Kollegen in einem Einsatz erledigen. Aus Versehen.', c: ['#f6b3c4', '#a0274a'], ok: r => r.ff >= 3 },
+  { id: 'eigen', name: 'Eigentor des Monats', desc: 'Vom eigenen Antrag getroffen werden.', c: ['#ff6a1a', '#1b5a43'], ok: r => r.feats.includes('self') },
+  { id: 'dose', name: 'Punktlandung', desc: 'Mit der eigenen Dose einen schweren Gegner oder drei kleine treffen.', c: ['#1b5a43', '#d9342b'], ok: r => r.feats.includes('pod') },
+  { id: 'sammel', name: 'Sammelbescheid', desc: '15 Gegner mit einem Antrag erledigen.', c: ['#5a48c8', '#f2c230'], ok: r => r.feats.includes('mass') },
+  { id: 'band', name: 'Fließband', desc: '250 Gegner in einem Einsatz.', c: ['#6b7076', '#ff6a1a'], ok: r => r.kills >= 250 },
+  { id: 'steuer', name: 'Steuerfahnder', desc: 'Den Steuerflüchtling stellen.', c: ['#e8b84a', '#3a2c10'], ok: r => r.feats.includes('gold') },
+  { id: 'eile', name: 'Feierabend um drei', desc: 'Ab Schwierigkeit 3 in unter zwei Minuten fertig.', c: ['#58b8ff', '#f5efdc'], ok: r => r.won && !r.stranded && r.diff >= 3 && r.time < 120 },
+  { id: 'chefs', name: 'Betriebsrat', desc: 'Alle drei Chefs freistellen.', c: ['#d9342b', '#f2c230'], ok: (_r, s) => s.bosses.length >= 3 },
+  { id: 'jaeger', name: 'Kammerjäger', desc: '2500 Gegner insgesamt.', c: ['#5c7a12', '#1d241f'], ok: (_r, s) => s.stats.kills >= 2500 },
+  { id: 'teil', name: 'Verschleißteil', desc: '50 Nachrufe insgesamt.', c: ['#8a8f86', '#d9342b'], ok: (_r, s) => s.stats.deaths >= 50 },
+  { id: 'dosegold', name: 'Goldene Dose', desc: 'Schwierigkeit 7 überleben.', c: ['#f2c230', '#f5efdc'], ok: r => r.won && !r.stranded && r.diff >= 7 },
+  { id: 'krieg', name: 'Weltfrieden, befristet', desc: 'Alle Planeten auf 100 % Gemütlichkeit bringen.', c: ['#58b8ff', '#3aa050'], ok: (_r, s) => s.war > 1 },
 ];
 export const difficulties = [
   { n: 1, name: 'Kaffeefahrt', mul: 0.6, reward: 1, rank: 0 }, { n: 2, name: 'Elternabend', mul: 0.85, reward: 1.3, rank: 0 }, { n: 3, name: 'Steuererklärung', mul: 1.1, reward: 1.7, rank: 2 }, { n: 4, name: 'Umzug, vierter Stock', mul: 1.4, reward: 2.2, rank: 4 }, { n: 5, name: 'Familienfeier', mul: 1.6, reward: 2.9, rank: 6 }, { n: 6, name: 'Baumarkt am Samstag', mul: 1.95, reward: 3.7, rank: 9 }, { n: 7, name: 'Montag', mul: 2.4, reward: 5, rank: 12 },

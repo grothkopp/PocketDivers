@@ -65,10 +65,10 @@ export class Renderer {
     this.resize(true);
   }
   resize(force = false) {
-    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth), h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
     const cap = [1.15, 1.6, 2.1][this.quality];
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
-    if (!force && w === this.w && h === this.h && dpr === this.dpr) return;
+    if (!force && w === this.w && h === this.h && dpr === this.dpr) return false;
     this.w = w; this.h = h; this.dpr = dpr;
     this.gl.setPixelRatio(dpr); this.gl.setSize(w, h, false);
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
@@ -77,7 +77,7 @@ export class Renderer {
     const o = { type: THREE.HalfFloatType, depthBuffer: false };
     this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.quality === 0 ? 2 : 4 });
     this.a = new THREE.WebGLRenderTarget(W >> 2, H >> 2, o); this.b = new THREE.WebGLRenderTarget(W >> 2, H >> 2, o);
-    this.c = new THREE.WebGLRenderTarget(W >> 4, H >> 4, o); this.d = new THREE.WebGLRenderTarget(W >> 4, H >> 4, o);
+    this.c = new THREE.WebGLRenderTarget(W >> 4, H >> 4, o); this.d = new THREE.WebGLRenderTarget(W >> 4, H >> 4, o); return true;
   }
   private pass(m: THREE.ShaderMaterial, src: THREE.WebGLRenderTarget, dst: THREE.WebGLRenderTarget | null, px: [number, number]) {
     m.uniforms.t.value = src.texture; m.uniforms.px.value.set(px[0], px[1]);

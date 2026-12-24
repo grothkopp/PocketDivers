@@ -45,7 +45,7 @@ const menu = new Menu(ui, {
   launch: cfg => { audio.hush(); menu.loading(cfg); audio.music('drop'); wake(); setTimeout(() => launch(cfg), 60); },
 });
 function launch(cfg: MissionCfg) {
-  audio.preload(); dropDio(); game?.dispose(); game = new Game(R, fx, cfg, hud); hud.attach(game); hud.onPause = pause; R.fx.fade = 1; paused = false; (window as any).game = game;
+  raise(); audio.preload(); dropDio(); game?.dispose(); game = new Game(R, fx, cfg, hud); hud.attach(game); hud.onPause = pause; R.fx.fade = 1; paused = false; (window as any).game = game;
   hud.onEnd = r => { setTimeout(() => { audio.pause(false); hud.detach(); game?.dispose(); game = null; preview(planets.find(p => p.id === save.planet) ?? planets[0]); menu.result(r, cfg); }, r.won ? 300 : 1200); };
   game.update(0.016); R.render(); begun = false; introT = window.setTimeout(begin, 900); last = performance.now();
 }
@@ -57,18 +57,25 @@ const upright = () => { if (game && matchMedia('(orientation:portrait) and (max-
 let lock: any = null; async function wake() { try { lock ??= await (navigator as any).wakeLock?.request('screen'); lock?.addEventListener('release', () => (lock = null)); } catch { /* optional */ } try { if (!document.fullscreenElement && matchMedia('(pointer:coarse)').matches && document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await (screen.orientation as any).lock?.('landscape'); } } catch { /* iOS and embedded views refuse, the game works without */ } }
 
 // ---- adaptive quality: drop a level when the frame time stays high
-let slowT = 0, okT = 0;
-function adapt(dt: number) { if (save.set.quality >= 0 || dt > 0.25) return; if (dt > 1 / 38) slowT += dt; else slowT = Math.max(0, slowT - dt * 0.7); okT += dt; if (slowT > 3.5 && okT > 5 && autoQ > 0) { autoQ--; slowT = okT = 0; applyQ(); } }
+let slowT = 0, okT = 0, sum = 0, n = 0, before = 0, topQ = 2, capped = false;
+/** a phone in low power mode draws 30 frames whatever the quality: when a lower level does not help, take the better picture back */
+function adapt(dt: number) {
+  if (save.set.quality >= 0 || dt > 0.25) return; okT += dt; sum += dt; n++; if (dt > 1 / 38) slowT += dt; else slowT = Math.max(0, slowT - dt * 0.7);
+  if (before && okT > 4) { const now = sum / n; if (now > before * 0.88 && now < 1 / 24) { capped = true; autoQ++; topQ = 2; applyQ(); } before = 0; slowT = okT = sum = n = 0; return; }
+  if (!capped && slowT > 3.5 && okT > 5 && autoQ > 0) { before = sum / n; topQ = --autoQ; slowT = okT = sum = n = 0; applyQ(); }
+}
+/** a smooth mission earns the next one a sharper picture */
+function raise() { if (save.set.quality < 0 && !capped && !before && autoQ < topQ && okT > 40 && slowT < 0.3 && sum / n < 1 / 52) { autoQ++; applyQ(); } slowT = okT = sum = n = before = 0; }
 const _eye = new THREE.Vector3();
 function step(dt: number) {
   shared.uTime.value += dt;
   if (game) { if (!paused) { hud.readInput(); game.update(dt); if (!game) return; const g: Game = game; hud.update(dt); R.fx.hurt = Math.max(g.hit, g.player.hp < g.player.maxHp * 0.3 && g.player.mode !== 'dead' ? 0.35 + 0.15 * Math.sin(g.time * 6) : 0); R.fx.flash = Math.max(0, R.fx.flash - dt * 2); R.fx.tilt = g.phase === 'leave' ? 1 : 0.75; R.fx.focus = 0.48; R.fx.desat += ((g.player.mode === 'dead' ? 0.75 : 0) - R.fx.desat) * Math.min(1, dt * 5); R.fx.fade = Math.max(0, R.fx.fade - dt * 1.4); audio.intensity(g.bossE ? 1 : g.combat, g); _eye.set(g.player.x, g.world.y(g.player.x, g.player.z) + 1.1, g.player.z).applyMatrix4(R.cam.matrixWorldInverse); shared.uEye.value.set(_eye.x, _eye.y, _eye.z, g.phase === 'play' ? 1 : 0); } }
   else if (dio) { R.fx.fade = Math.max(0, R.fx.fade - dt * 2); R.fx.flash = 0; shared.uEye.value.w = 0; drawDio(dt); }
 }
-function frame(t: number) { requestAnimationFrame(frame); if ((window as any).__manual) return; const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; R.resize(); step(dt); if (!paused) { R.render(); adapt(dt); } }
+function frame(t: number) { requestAnimationFrame(frame); if ((window as any).__manual) return; const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; if (R.resize() && game) hud.layout(); step(dt); if (!paused) { R.render(); adapt(dt); } }
 addEventListener('resize', () => { R.resize(); upright(); if (game) setTimeout(() => hud.layout(), 60); }); addEventListener('orientationchange', () => setTimeout(() => { R.resize(true); if (game) hud.layout(); }, 250));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (game) pause(); audio.pause(true); persist(); } else if (!paused) audio.pause(false); }); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault()); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => audio.unlock(), { capture: true });
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => audio.unlock(), { capture: true });
 
 preview(menu.planet()); menu.title(); boot?.remove(); requestAnimationFrame(frame); setTimeout(() => audio.preload(), 400);
 if (Q.has('debug')) { (window as any).dbg = { R, fx, hud, menu, audio, launch, step, render: () => R.render(), save, planets, THREE, get game() { return game; } }; }
