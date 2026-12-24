@@ -10,7 +10,7 @@ export const barks: Record<string, string[]> = {
   sorry: ['Entschuldigung!', 'Du standest im Weg!', 'War das deins?', 'Kommt nicht wieder vor!'],
   strike: ['Antrag ist raus!', 'Deckung, wird genehmigt!', 'Von oben kommt Hilfe!', 'Kopf einziehen!'],
   spawn: ['Erster Arbeitstag!', 'Wo ist die Kantine?', 'Ich bin nur Vertretung!', 'Mir wurde Homeoffice versprochen!', 'Bin ich hier richtig?'],
-  idle: ['Riecht nach Rasen hier.', 'Meine Mutter ist stolz. Sagt sie.', 'Wie groß war ich nochmal vorher?', 'Hat jemand Pfand?', 'Ich hab noch elf Tage Resturlaub.', 'Früher passte ich in ein Auto.', 'Sind wir sicher, dass die Käfer riesig sind?', 'Mein Vertrag endet heute. So oder so.', 'Ich hab das Kleingedruckte gelesen. Wir sind das Kleingedruckte.', 'Sind wir eigentlich die Guten? Frage für einen Kollegen.'],
+  idle: ['Riecht nach Rasen hier.', 'Meine Mutter ist stolz. Sagt sie.', 'Wie groß war ich nochmal vorher?', 'Hat jemand Pfand?', 'Ich hab noch elf Tage Resturlaub.', 'Früher passte ich in ein Auto.', 'Sind wir sicher, dass die Käfer riesig sind?', 'Mein Vertrag endet heute. So oder so.', 'Mein Vorgänger hieß auch schon so. Steht noch im Helm.', 'Sind wir eigentlich die Guten? Frage für einen Kollegen.'],
   nade: ['Granate, mit Anlage!', 'Obacht!', 'Eine Kleinigkeit für euch!'],
   loot: ['Pfand!', 'Das nehm ich mit!', 'Beweismittel. Meins.'],
   boss: ['Das ist aber ein großer.', 'Ich möchte bitte kündigen!', 'Wer hat den reingelassen?'],
@@ -18,7 +18,7 @@ export const barks: Record<string, string[]> = {
   gnome: ['Nicht wegschauen!', 'Der stand eben noch woanders!', 'Der Zwerg hat geblinzelt!'],
   drink: ['Prost!', 'Rein medizinisch!', 'Auf ex!'],
 };
-export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'ist ab sofort Dünger.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.', 'wurde in den Bestand „Sonstiges“ überführt.', 'wird in zwei Umschlägen zurückgeschickt.', 'hatte noch Kuchen im Kühlschrank. Hatte.'];
+export const obits = ['wurde fristgerecht entlassen.', 'ist jetzt Teil des Bodens.', 'hat die Probezeit nicht bestanden.', 'ist unbekannt verzogen.', 'war sehr beliebt. Glauben wir.', 'hinterlässt einen Bausparvertrag.', 'geht in den verdienten Ruhestand.', 'wird mit sofortiger Wirkung ersetzt.', 'hat noch 0 Urlaubstage.', 'wird den Angehörigen als Umzug mitgeteilt.', 'war versichert. Das Gewehr zumindest.', 'bekommt eine sehr kleine Trauerfeier.', 'wurde in den Bestand „Sonstiges“ überführt.', 'wird in zwei Umschlägen zurückgeschickt.', 'hatte noch Kuchen im Kühlschrank. Hatte.'];
 export const deathBy: Record<string, string> = { ant: 'Todesursache: Ameise, handelsüblich.', strike: 'Todesursache: eigener Antrag, bewilligt.', nade: 'Todesursache: eigene Granate.', kollege: 'Todesursache: Kollege.', alarmclock: 'Todesursache: aufgestanden.', gnome: 'Todesursache: weggeschaut.', mouse: 'Todesursache: Doppelklick.', toaster: 'Todesursache: Frühstück.', wasp: 'Todesursache: Pflaumenkuchen in der Nähe.', stiefel: 'Todesursache: Schuhgröße 46.', hazard: 'Todesursache: Bodenbeschaffenheit.', fireant: 'Todesursache: Ameise, scharf.', stinkbug: 'Todesursache: Raumklima.', spider: 'Todesursache: wollte sie mit dem Glas raustragen.', stagbeetle: 'Todesursache: stand unter Naturschutz. Der Käfer.', drone: 'Todesursache: Geschenk für Kinder ab 8.', razor: 'Todesursache: Nassrasur, trocken.', lantern: 'Todesursache: Erleuchtung.', dungbeetle: 'Todesursache: Mist.', flamingo: 'Todesursache: Gartendekoration.', bricks: 'Todesursache: barfuß.', vacuum: 'Todesursache: Hausputz.', mole: 'Todesursache: Tiefbau.', stapler: 'Todesursache: abgeheftet.', angler: 'Todesursache: Petri Heil.', barrow: 'Todesursache: Verkehrsunfall mit Schubkarre.', gnomeking: 'Todesursache: Monarchie.', lupe: 'Todesursache: Physikunterricht.', bus: 'Todesursache: ÖPNV.' };
 
 export const tips = [
@@ -26,15 +26,15 @@ export const tips = [
   'Pocketdiver werden auf sieben Zentimeter geschrumpft. Das spart 94 Prozent Treibstoff und 100 Prozent Rückfragen.',
   'Beschuss durch Kollegen gilt als Arbeitsunfall und ist unter Formular 7b zu melden.',
   'Gezielt wird automatisch. Verantwortung wird manuell übernommen.',
-  'Halten Sie den Feuerknopf nur gedrückt, zielt Ihr Soldat selbst. Ziehen Sie, zielen Sie. So einfach ist Demo... ist das.',
+  'Halten Sie den Feuerknopf, zielt Ihr Soldat selbst. Ziehen Sie, zielen Sie. Haftbar sind in beiden Fällen Sie.',
   'Gartenzwerge bewegen sich nur, wenn niemand hinsieht. Genau wie das Bauamt.',
   'Gepanzerte Gegner haben hinten eine Schwachstelle. Wie die meisten Behörden.',
   'Nester schließt man mit Granaten. Ein freundliches Schreiben blieb ohne Wirkung.',
   'Beute zählt nur, wenn Sie damit in den Bus steigen. Heldentod ist nicht pfandpflichtig.',
-  'Der Bus hat keine Verspätung. Sie sind zu früh.',
+  'Der Bus wartet nicht auf Verwundete. Er wartet auch sonst nicht.',
   'Ein Kurzer heilt sofort. Fragen Sie nicht Ihren Arzt, er ist auch Pocketdiver.',
   'Der Hechtsprung schützt vor fast allem, außer vor der Landung.',
-  'Wer vor 8 Uhr das MG „Laubsauger“ benutzt, bekommt Post.',
+  'Verwundete Kollegen bitte nicht ansprechen. Das weckt Erwartungen.',
   'Ihr Umhang ist ein Geschirrtuch. Bitte tragen Sie ihn mit Stolz und bei 60 Grad.',
   'Freiheit ist, wenn man trotzdem um 22 Uhr leise ist.',
   'Die Vereinigten Vororte befinden sich nicht im Krieg. Es ist eine bewaffnete Nachbarschaftshilfe.',
@@ -46,7 +46,7 @@ export const tips = [
   'Ihre Meinung ist uns wichtig. Sie liegt Ihrer Akte bei.',
   'Kapitulieren können Sie in Zimmer 204, dienstags von 9 bis 9 Uhr.',
   'Weichen Sie im letzten Moment aus, füllt sich Ihr Magazin von selbst. Die Rechtsabteilung prüft, wie.',
-  'Rennt ein Panzerkäfer gegen einen Stein, hat er kurz keine Panzerung. Und Kopfweh.',
+  'Gepanzerte Gegner, die gegen Hindernisse rennen, sind kurz ungeschützt. Stellen Sie sich also vor etwas Hartes.',
   'Ein goldener Zwerg flieht mit Steuergeldern. Bitte sichern Sie das Geld. Den Zwerg nicht.',
 ];
 export const news = [
@@ -54,7 +54,7 @@ export const news = [
   'Umfrage: 104 Prozent der Bürger zufrieden. Die restlichen werden noch befragt.',
   'Wetter: heiter bis Orbitalbeschuss.',
   'Neue Studie: Soldaten im Taschenformat essen weniger und beschweren sich leiser.',
-  'Gartenzwerge fordern Betriebsrat. Luftwaffe entsendet Schlichter.',
+  'Kinderhilfswerk kritisiert Körpergröße der Soldaten. Ministerium: Die sind erwachsen.',
   'Rentenalter für Pocketdiver bleibt bei 23. Erreicht hat es noch niemand.',
   'Toaster verweigert Aussage. Beobachter sprechen von verhärteten Krusten.',
   'Kehrwoche galaxisweit eingeführt. Drei Planeten legen Widerspruch ein, zwei davon gibt es noch.',

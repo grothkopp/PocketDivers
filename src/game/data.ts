@@ -28,18 +28,18 @@ export const strats: Record<string, Strat> = Object.fromEntries(([
   { id: 'ordnungsruf', name: 'Ordnungsruf', code: C('RRU'), cd: 38, delay: 1.6, desc: 'Ein einzelner, sehr deutlicher Einschlag aus dem Orbit.', price: 0, rank: 0, icon: 'bolt', group: 'orbital', col: '#ff5a3c' },
   { id: 'luftpost', name: 'Luftpost', code: C('URDR'), cd: 34, delay: 1.5, desc: 'Fünf Pakete in einer Reihe. Zustellung ohne Klingeln.', price: 0, rank: 0, icon: 'plane', group: 'luft', col: '#ff5a3c' },
   { id: 'sprenger', name: 'Rasensprenger', code: C('DURUL'), cd: 85, delay: 2.5, desc: 'Automatisches Geschütz. Kennt keine Nachbarn, nur Ziele.', price: 40, rank: 1, icon: 'turret', group: 'geraet', col: '#6fd06a' },
-  { id: 'mg', name: 'MG „Laubsauger“', code: C('DLDUR'), cd: 100, delay: 2.5, desc: 'Schwere Waffe in der Dose. Bitte vor 8 Uhr nicht benutzen.', price: 40, rank: 1, icon: 'gun', group: 'waffe', col: '#58b8ff' },
+  { id: 'mg', name: 'MG „Laubsauger“', code: C('DLDUR'), cd: 100, delay: 2.5, desc: 'Schwere Waffe in der Dose. Der Vorbesitzer braucht sie nicht mehr.', price: 40, rank: 1, icon: 'gun', group: 'waffe', col: '#58b8ff' },
   { id: 'grillanzuender', name: 'Grillanzünder', code: C('URDU'), cd: 42, delay: 1.5, desc: 'Eine Wand aus Feuer. Abstand halten, Würstchen bereithalten.', price: 70, rank: 2, icon: 'flame', group: 'luft', col: '#ff5a3c' },
-  { id: 'bausteine', name: 'Bausteine', code: C('DLUU'), cd: 60, delay: 2, desc: 'Verstreut kleine bunte Steine. Schmerzhafteste Waffe der Geschichte.', price: 60, rank: 2, icon: 'brick', group: 'geraet', col: '#6fd06a' },
+  { id: 'bausteine', name: 'Bausteine', code: C('DLUU'), cd: 60, delay: 2, desc: 'Verstreut kleine bunte Steine. In 40 Staaten geächtet, bei uns ab 4 Jahren.', price: 60, rank: 2, icon: 'brick', group: 'geraet', col: '#6fd06a' },
   { id: 'rakete', name: 'Silvesterrakete', code: C('DDLUR'), cd: 110, delay: 2.5, desc: 'Panzerbrechend und ein bisschen festlich.', price: 90, rank: 3, icon: 'rocket', group: 'waffe', col: '#58b8ff' },
-  { id: 'hagel', name: 'Hagelschaden', code: C('RDULR'), cd: 78, delay: 2, desc: 'Zwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', price: 110, rank: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
+  { id: 'hagel', name: 'Hagelschaden', code: C('RDULR'), cd: 78, delay: 2, desc: 'Zweiundzwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', price: 110, rank: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
   { id: 'fliegenfalle', name: 'Fliegenfalle', code: C('DURLU'), cd: 95, delay: 2.5, desc: 'Blaues Licht, das brutzelt. Auch bei dir.', price: 120, rank: 4, icon: 'zap', group: 'geraet', col: '#6fd06a' },
   { id: 'flamme', name: 'Unkrautbrenner', code: C('DLUDU'), cd: 100, delay: 2.5, desc: 'Für hartnäckiges Unkraut mit sechs Beinen.', price: 120, rank: 4, icon: 'flame', group: 'waffe', col: '#58b8ff' },
-  { id: 'glocke', name: 'Käseglocke', code: C('DDLR'), cd: 75, delay: 1.2, desc: 'Schutzkuppel. Gegner müssen raus, drinnen wird man gesund. Riecht nur.', price: 130, rank: 5, icon: 'dome', group: 'geraet', col: '#6fd06a' },
+  { id: 'glocke', name: 'Käseglocke', code: C('DDLR'), cd: 75, delay: 1.2, desc: 'Schutzkuppel. Gegner müssen raus, drinnen heilt man. Der Geruch bleibt in der Uniform.', price: 130, rank: 5, icon: 'dome', group: 'geraet', col: '#6fd06a' },
   { id: 'lupe', name: 'Die Lupe', code: C('RDLU'), cd: 110, delay: 2, desc: 'Gebündeltes Sonnenlicht aus dem Orbit. Kindheitserinnerungen inklusive.', price: 180, rank: 6, icon: 'lens', group: 'orbital', col: '#ff5a3c' },
   { id: 'boeller', name: 'Böllerwerfer', code: C('DURRD'), cd: 100, delay: 2.5, desc: 'Mörsergeschütz. Trifft alles, auch das Richtige.', price: 160, rank: 6, icon: 'mortar', group: 'geraet', col: '#6fd06a' },
   { id: 'abfluss', name: 'Abfluss', code: C('RUDDL'), cd: 90, delay: 1.6, desc: 'Saugt alles in ein Loch. Wohin, klärt eine Kommission.', price: 200, rank: 8, icon: 'drain', group: 'orbital', col: '#ff5a3c' },
-  { id: 'stiefel', name: 'Der Stiefel', code: C('DUUDLR'), cd: 100, delay: 2.6, desc: 'Größe 46, linker Fuß. Der Völkerrechtler ist im Urlaub.', price: 260, rank: 10, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
+  { id: 'stiefel', name: 'Der Stiefel', code: C('DUUDLR'), cd: 75, delay: 2.6, desc: 'Größe 46, linker Fuß. Der Völkerrechtler ist im Urlaub.', price: 260, rank: 10, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
 ] as Strat[]).map(s => [s.id, s]));
 
 // ------------------------------------------------------------------ enemies
@@ -66,7 +66,7 @@ export const enemies: Record<string, EnemyDef> = Object.fromEntries([
   E({ id: 'razor', name: 'Rasierer', hp: 720, speed: 3.4, dmg: 40, range: 12, rate: 0.3, armor: 2, back: true, brain: 'charge', cost: 10, r: 1.3, h: 1.6, mass: 8, goo: 0x2a2d30, max: 4 }),
   E({ id: 'toaster', name: 'Toaster', hp: 1250, speed: 1.6, dmg: 34, range: 20, rate: 0.24, armor: 2, back: true, brain: 'mortar', cost: 16, r: 1.6, h: 2.9, mass: 14, goo: 0x2a2d30, max: 2 }),
   E({ id: 'vacuum', name: 'SAUGMEISTER 3000', hp: 6200, speed: 3.6, dmg: 40, range: 4, rate: 0.4, armor: 1, brain: 'vacuum', cost: 60, r: 3.1, h: 1.6, mass: 60, boss: true, goo: 0x2a2d30, max: 1 }),
-  E({ id: 'gnome', name: 'Gartenzwerg', hp: 72, speed: 5.5, dmg: 17, range: 1.7, brain: 'stare', cost: 2, goo: 0xd42a24, h: 2 }),
+  E({ id: 'gnome', name: 'Gartenzwerg', hp: 72, speed: 5.5, dmg: 14, range: 1.7, brain: 'stare', cost: 2, goo: 0xd42a24, h: 2 }),
   E({ id: 'goldgnome', name: 'Steuerflüchtling', hp: 420, speed: 5.9, dmg: 0, brain: 'flee', cost: 5, goo: 0xf0c23a, h: 2, max: 1, mass: 2.4, scale: 1.1 }),
   E({ id: 'angler', name: 'Angelzwerg', hp: 100, speed: 3.4, dmg: 10, range: 12, rate: 0.26, brain: 'hook', cost: 4, goo: 0x7b3fa0, h: 2, max: 5 }),
   E({ id: 'lantern', name: 'Laternenzwerg', hp: 95, speed: 3.0, dmg: 26, range: 16, rate: 0.3, brain: 'sniper', cost: 4, goo: 0xe0a020, h: 2, max: 6 }),
@@ -98,11 +98,11 @@ export const missionTypes: Record<MissionType, { name: string; brief: string; ra
   formular: { name: 'Formular A38 einreichen', brief: 'Terminals suchen, Code eingeben, Upload verteidigen. Der Server ist ein Kollege namens Bernd, also dauert es.', rank: 1 },
   batterie: { name: 'Batterien wechseln', brief: 'Batterien zum Sendemast tragen. Mit Batterie im Arm kannst du nicht schießen. Das ist so gewollt.', rank: 2 },
   rakete: { name: 'Silvester vorziehen', brief: 'Rakete scharf machen, Countdown überstehen, weit weggehen. Anwohner gelten als Publikum.', rank: 3 },
-  boss: { name: 'Personalgespräch mit dem Chef', brief: 'Erst ein Nest räumen, dann kommt die Führungskraft von selbst. Fristlos kündigen.', rank: 4 },
+  boss: { name: 'Personalgespräch mit dem Chef', brief: 'Erst ein Nest räumen, dann zum Chef gehen. Kündigungsfrist: ein Magazin.', rank: 4 },
 };
 /** special conditions some offers come with */
 export const twists = [
-  { id: 'schwerkraft', name: 'Schwerkraft im Rückstand', brief: 'Wird nachgeliefert. Alles fliegt weiter, auch du.' },
+  { id: 'schwerkraft', name: 'Schwerkraft im Rückstand', brief: 'Wird nachgeliefert. Wer fällt, fällt länger.' },
   { id: 'zahltag', name: 'Zahltag', brief: 'Doppelte Beute. Der Gegner hat davon gehört.' },
   { id: 'amtshilfe', name: 'Amtshilfe', brief: 'Anträge laden doppelt so schnell.' },
   { id: 'haftung', name: 'Haftungsausschluss', brief: 'Explosionen fallen 40 % größer aus. Alle.' },
@@ -124,8 +124,8 @@ export const upgrades = [
   { id: 'kollege', name: 'Kollegenschulung', desc: 'Deine Kollegen treffen öfter. Vor allem andere.', max: 3, price: [60, 150, 300] },
 ];
 export const capes = [
-  { id: 'rot', name: 'Karo Klassik', a: 0xd2352b, b: 0xf6f1e4, price: 0 }, { id: 'blau', name: 'Karo Nordsee', a: 0x2a5ab8, b: 0xf6f1e4, price: 30 }, { id: 'gruen', name: 'Karo Vereinsheim', a: 0x1f7a4a, b: 0xf2e6b8, price: 30 }, { id: 'warnung', name: 'Warnweste', a: 0xff7a12, b: 0xd8f23a, price: 80 }, { id: 'rosa', name: 'Durchschlag, rosa', a: 0xf49ab6, b: 0xfbe3ea, price: 80 }, { id: 'nacht', name: 'Beerdigung (schick)', a: 0x17181c, b: 0x3a3d46, price: 150 }, { id: 'gold', name: 'Tafelsilber, in Gold', a: 0xe0b23a, b: 0xfff0b8, price: 400 },
+  { id: 'rot', name: 'Karo Klassik', a: 0xd2352b, b: 0xf6f1e4, price: 0 }, { id: 'blau', name: 'Karo Nordsee', a: 0x2a5ab8, b: 0xf6f1e4, price: 30 }, { id: 'gruen', name: 'Karo Vereinsheim', a: 0x1f7a4a, b: 0xf2e6b8, price: 30 }, { id: 'warnung', name: 'Warnweste', a: 0xff7a12, b: 0xd8f23a, price: 80 }, { id: 'rosa', name: 'Durchschlag, rosa', a: 0xf49ab6, b: 0xfbe3ea, price: 80 }, { id: 'nacht', name: 'Beerdigung (schick)', a: 0x17181c, b: 0x3a3d46, price: 150 }, { id: 'gold', name: 'Tafelsilber, in Gold', a: 0xe0b23a, b: 0xfff0b8, price: 12 },
 ];
 export const suits = [
-  { id: 'gruen', name: 'Vereinsgrün', suit: 0x46583c, plate: 0x2f7a4a, cap: 0xd9342b, capMark: 0xf4efe0, visor: 0xffa030, price: 0 }, { id: 'sand', name: 'Sandkasten', suit: 0x8a7350, plate: 0xd9b26a, cap: 0x2a5ab8, capMark: 0xf4efe0, visor: 0x7af0ff, price: 60 }, { id: 'winter', name: 'Tiefkühlware', suit: 0x8fa6b8, plate: 0xeef4f8, cap: 0x3a8ad4, capMark: 0xffffff, visor: 0xff6a5a, price: 90 }, { id: 'weihnacht', name: 'Bescherung', suit: 0x8a1f1f, plate: 0xc9281e, cap: 0xf4efe0, capMark: 0xc9281e, visor: 0xffe070, price: 120 }, { id: 'keller', name: 'Nachtschicht', suit: 0x24262e, plate: 0x3b3f4c, cap: 0x15161a, capMark: 0xb44aff, visor: 0xd06aff, price: 160 }, { id: 'gold', name: 'Goldener Handschlag', suit: 0x5a4a2a, plate: 0xe0b23a, cap: 0xf0c84a, capMark: 0x5a1f1f, visor: 0xffffff, price: 500 },
+  { id: 'gruen', name: 'Vereinsgrün', suit: 0x46583c, plate: 0x2f7a4a, cap: 0xd9342b, capMark: 0xf4efe0, visor: 0xffa030, price: 0 }, { id: 'sand', name: 'Sandkasten', suit: 0x8a7350, plate: 0xd9b26a, cap: 0x2a5ab8, capMark: 0xf4efe0, visor: 0x7af0ff, price: 60 }, { id: 'winter', name: 'Tiefkühlware', suit: 0x8fa6b8, plate: 0xeef4f8, cap: 0x3a8ad4, capMark: 0xffffff, visor: 0xff6a5a, price: 90 }, { id: 'weihnacht', name: 'Bescherung', suit: 0x8a1f1f, plate: 0xc9281e, cap: 0xf4efe0, capMark: 0xc9281e, visor: 0xffe070, price: 120 }, { id: 'keller', name: 'Nachtschicht', suit: 0x24262e, plate: 0x3b3f4c, cap: 0x15161a, capMark: 0xb44aff, visor: 0xd06aff, price: 160 }, { id: 'gold', name: 'Goldener Handschlag', suit: 0x5a4a2a, plate: 0xe0b23a, cap: 0xf0c84a, capMark: 0x5a1f1f, visor: 0xffffff, price: 25 },
 ];
