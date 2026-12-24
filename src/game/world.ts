@@ -181,6 +181,7 @@ export class World {
     noiseTex ??= noiseTexture();
     const N = 128, g = new THREE.PlaneGeometry(SIZE, SIZE, N, N).rotateX(-Math.PI / 2), p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)));
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.abs(x) > HALF - 0.1) p.setX(i, Math.sign(x) * 230); if (Math.abs(z) > HALF - 0.1) p.setZ(i, Math.sign(z) * 230); } // the last row reaches past the fog, or the landing shows the edge of the world
     g.computeVertexNormals();
     const b = this.b, C = (h: number) => ({ value: new THREE.Color(h) });
     const m = new THREE.MeshStandardMaterial({ roughness: b.rough, metalness: 0 });

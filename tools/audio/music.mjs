@@ -108,6 +108,8 @@ function fight(s, o) {
   if (o.sleigh) s.drum(s.tr('b', 0, 74, { drum: true }), 83, '6.4.5.4.6.4.5.4.');
 }
 
+/** from 0.1 s after the loop point on the file repeats its own beginning, so the jump back lands on equal samples */
+function seam(x, len) { const a = len + Math.round(0.06 * SR), n = Math.round(0.04 * SR); for (let i = a; i < x.length; i++) { const k = Math.min(1, (i - a) / n); x[i] = x[i] * (1 - k) + x[i - len] * k; } return x; }
 function render(s, layer) {
   const P = s.parts.filter(p => p.layer === layer); if (!P.length) return;
   const syn = new SpessaSynthProcessor(SR, { eventsEnabled: false }); syn.soundBankManager.addSoundBank(sb, 'gm');
@@ -116,7 +118,7 @@ function render(s, layer) {
   P.forEach((p, i) => { let c = p.drum ? drums[i] : chans[i]; if (!p.drum && (c === 25 || c === 41)) c = 44 + (c === 41 ? 1 : 0); syn.controllerChange(c, 0, p.drum ? 0 : p.bank); syn.programChange(c, p.prog); syn.controllerChange(c, 7, p.vol); syn.controllerChange(c, 10, p.pan); syn.controllerChange(c, 91, p.rev); for (let r = 0; r < reps; r++) for (const [t, d, n, v] of p.ev) { evs.push([t + r * s.len, 1, c, n, v]); evs.push([t + r * s.len + Math.max(0.04, d), 0, c, n]); } });
   evs.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const total = Math.ceil((s.once ? s.len : s.len * 2 + 0.4) * SR), L = new Float32Array(total), R = new Float32Array(total), B = 128; let k = 0;
   for (let i = 0; i < total; i += B) { const t = i / SR; while (k < evs.length && evs[k][0] <= t) { const e = evs[k++]; if (e[1]) syn.noteOn(e[2], e[3], e[4]); else syn.noteOff(e[2], e[3]); } syn.process(L, R, i, Math.min(B, total - i)); }
-  return s.once ? [L, R] : [L.slice(Math.round((s.len - 0.2) * SR)), R.slice(Math.round((s.len - 0.2) * SR))]; // 0.2 s lead-in, loop, 0.4 s run-out
+  return s.once ? [L, R] : [L, R].map(x => seam(x.slice(Math.round((s.len - 0.2) * SR)), Math.round(s.len * SR))); // 0.2 s lead-in, loop, 0.4 s run-out
 }
 fs.mkdirSync(out, { recursive: true }); const info = {};
 for (const [name, f] of Object.entries(songs)) { if (only.length && !only.includes(name)) continue; seed = 17; const s = f(); for (const l of ['a', 'b']) { const a = render(s, l); if (!a) continue; const n = name + (s.parts.some(p => p.layer === 'b') ? '_' + l : ''); fs.writeFileSync(`${out}/${n}.wav`, Buffer.from(audioToWav(a.map(x => x.map(v => v * 0.6)), SR, { normalizeAudio: false }))); let pk = 0; for (const x of a[0]) pk = Math.max(pk, Math.abs(x)); info[n] = s.len; console.log(n, s.len.toFixed(2), 'peak', pk.toFixed(2)); } }
