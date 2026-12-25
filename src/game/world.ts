@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Renderer } from '../engine/render';
-import { Batch, shared } from '../gfx/material';
+import { Batch, COOK_HEAD, LIGHTS, shared } from '../gfx/material';
+import { cookie, detailTexture, groundTiles } from '../gfx/tiles';
 import { props } from '../gfx/props';
-import { rnd } from '../gfx/models';
+import { rnd, withLod } from '../gfx/build';
 import type { Biome } from './biomes';
 
 export const SIZE = 128, HALF = SIZE / 2, RADIUS = 47;
@@ -24,6 +25,7 @@ function noiseTexture(): THREE.DataTexture {
   });
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
+const _white = new THREE.Color(1, 1, 1);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 let noiseTex: THREE.DataTexture | null = null;
 
@@ -33,6 +35,10 @@ function vnoise(x: number, z: number, seed: number) {
   const a = h(ix, iz), b = h(ix + 1, iz), c = h(ix, iz + 1), d = h(ix + 1, iz + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
+
+/** metres per picture for the open ground (a) and the path (b), how strongly the planet's colours tint it, how much bare ground shows */
+const SURF: Record<number, { a: number; b: number; tint: number; bare: number }> = { 0: { a: 9.5, b: 8, tint: 0.55, bare: 0.5 }, 1: { a: 10, b: 8, tint: 0.4, bare: 0 }, 2: { a: 11, b: 8.5, tint: 0.5, bare: 0.45 }, 3: { a: 10, b: 8, tint: 0.3, bare: 0.35 }, 4: { a: 9, b: 8, tint: 0.4, bare: 0 }, 5: { a: 9, b: 9, tint: 0.35, bare: 0 } };
+const AON = 384;
 
 export class World {
   group = new THREE.Group();
@@ -46,6 +52,7 @@ export class World {
   private ground: THREE.Mesh;
   blocked = new Uint8Array(SIZE * SIZE);
   flow = new Uint16Array(SIZE * SIZE); private queue = new Int32Array(SIZE * SIZE);
+  private ao = new Uint8Array(AON * AON).fill(255); private aoTex!: THREE.DataTexture;
   private lastVis = new THREE.Vector2(1e9, 0); private texDirty = 0; private visDirty = false;
   sites: Site[] = [];
 
@@ -56,6 +63,8 @@ export class World {
     this.scatter(r, sites);
     this.tex = new THREE.DataTexture(this.half, SIZE, SIZE, THREE.RGBAFormat, THREE.HalfFloatType);
     this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter; this.upload();
+    this.aoTex = new THREE.DataTexture(this.ao, AON, AON, THREE.RedFormat); this.aoTex.magFilter = this.aoTex.minFilter = THREE.LinearFilter; this.shade();
+    shared.uDet.value = detailTexture(R.gl);
     this.ground = this.makeGround(); this.group.add(this.ground);
     this.makeGrass();
     // what lies beyond, only visible from the falling can
@@ -66,8 +75,22 @@ export class World {
   }
 
   private far!: THREE.Mesh;
+  /** soft darkness where things stand on the ground */
+  private shade(cx = 0, cz = 0, R = 200) {
+    const K = AON / SIZE, A = this.ao, lo = (v: number) => Math.max(0, Math.floor((v + HALF) * K)), hi = (v: number) => Math.min(AON - 1, Math.ceil((v + HALF) * K));
+    for (let j = lo(cz - R); j <= hi(cz + R); j++) A.fill(255, j * AON + lo(cx - R), j * AON + hi(cx + R) + 1);
+    for (const p of this.props) {
+      if (!p.alive || Math.abs(p.x - cx) > R + 7 || Math.abs(p.z - cz) > R + 7) continue;
+      for (const c of p.col.length ? p.col : [[p.x, p.z, 0.3 * p.s]]) {
+        const r = c[2], w = Math.min(1.5, 0.35 + r * 0.55 + p.h * 0.08), e = r + w, k = p.col.length ? 0.75 : 0.4;
+        for (let j = Math.max(lo(c[1] - e), lo(cz - R)); j <= Math.min(hi(c[1] + e), hi(cz + R)); j++) for (let i = Math.max(lo(c[0] - e), lo(cx - R)); i <= Math.min(hi(c[0] + e), hi(cx + R)); i++) { const d = Math.hypot((i + 0.5) / K - HALF - c[0], (j + 0.5) / K - HALF - c[1]), t = clamp((d - r * 0.8) / (e - r * 0.8), 0, 1), q = j * AON + i; A[q] *= 1 - k * (1 - t) * (1 - t); }
+      }
+    }
+    this.aoTex.needsUpdate = true;
+  }
   private light() {
-    const { R, b } = this;
+    const { R, b } = this; const d = b.sunDir;
+    shared.uCook.value = cookie(R.gl, b.style); shared.uSunXZ.value.set(d[0] / d[1], d[2] / d[1]); shared.uSunDir.value.set(...d).normalize(); shared.uAir.value.setHex(b.sun).lerp(_white, 0.35); shared.uCookK.value.set(b.cook[0], 0, 0, b.cook[1]); const du = new THREE.Color(b.dustTop[0]); shared.uDust.value.set(du.r, du.g, du.b, b.dustTop[1]); R.setEnv(b.id, b.envSky, d);
     R.sun.color.setHex(b.sun); R.sun.intensity = b.sunI; R.hemi.color.setHex(b.sky); R.hemi.groundColor.setHex(b.gnd); R.hemi.intensity = b.hemiI;
     R.scene.environmentIntensity = b.env;
     const f = R.scene.fog as THREE.Fog; f.color.setHex(b.fog); f.near = b.fogNear; f.far = b.fogFar; R.scene.background = new THREE.Color(b.fog);
@@ -138,7 +161,7 @@ export class World {
   }
   killProp(p: Prop) {
     p.alive = false; const l = this.cells.get(this.cell(p.x, p.z)); if (l) l.splice(l.indexOf(p), 1);
-    if (p.col.length) { this.rebuildBlocked(p.x, p.z, 7); } this.visDirty = true;
+    if (p.col.length) { this.rebuildBlocked(p.x, p.z, 7); this.shade(p.x, p.z, 7); } this.visDirty = true;
   }
   rebuildBlocked(cx = 0, cz = 0, R = 200) {
     const i0 = Math.max(0, Math.floor(cx - R + HALF)), i1 = Math.min(SIZE - 1, Math.ceil(cx + R + HALF)), j0 = Math.max(0, Math.floor(cz - R + HALF)), j1 = Math.min(SIZE - 1, Math.ceil(cz + R + HALF));
@@ -184,45 +207,42 @@ export class World {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.abs(x) > HALF - 0.1) p.setX(i, Math.sign(x) * 230); if (Math.abs(z) > HALF - 0.1) p.setZ(i, Math.sign(z) * 230); } // the last row reaches past the fog, or the landing shows the edge of the world
     g.computeVertexNormals();
     const b = this.b, C = (h: number) => ({ value: new THREE.Color(h) });
-    const m = new THREE.MeshStandardMaterial({ roughness: b.rough, metalness: 0 });
+    const [ta, tb] = groundTiles(this.R.gl, b.style, this.R.quality), S = SURF[b.style];
+    const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, { uMap: { value: this.tex }, uN: { value: noiseTex }, c1: C(b.ground[0]), c2: C(b.ground[1]), c3: C(b.ground[2]), cp: C(b.path), ch: C(b.hazard), hg: { value: b.hazardGlow }, uTime: shared.uTime });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position;');
+      Object.assign(sh.uniforms, { uMap: { value: this.tex }, uN: { value: noiseTex }, uAo: { value: this.aoTex }, tA: { value: ta.col }, nA: { value: ta.nrm }, tB: { value: tb.col }, nB: { value: tb.nrm }, c1: C(b.ground[0]), c2: C(b.ground[1]), ch: C(b.hazard), hg: { value: b.hazardGlow }, uTime: shared.uTime, uCook: shared.uCook, uCookK: shared.uCookK, uSunXZ: shared.uSunXZ });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform sampler2D uMap, uN; uniform vec3 c1,c2,c3,cp,ch; uniform float hg,uTime; vec3 gEm; float gR;`)
+        varying vec3 vWp; uniform sampler2D uMap, uN, uAo, tA, nA, tB, nB; uniform vec3 c1,c2,ch; uniform float hg,uTime; ${COOK_HEAD} vec3 gEm; vec2 gN; float gR;`)
         .replace('#include <color_fragment>', `
-        vec2 w = vW.xz; vec4 sp = texture2D(uMap, w/${SIZE}.0 + 0.5);
-        vec4 n0 = texture2D(uN, w/62.0), n1 = texture2D(uN, w/19.0 + 0.3), n2 = texture2D(uN, w/7.0);
-        float big = n0.r*0.6+n0.g*0.4, md = n1.g*0.5+n1.b*0.5, fine = n2.g*0.35+n2.b*0.5+n2.a*0.15;
-        vec3 col = mix(c1, c2, smoothstep(0.35,0.65,big*0.65+md*0.35)); col = mix(col, c3, smoothstep(0.58,0.78,md*0.7+n0.b*0.3)*0.6);
-        float bump = fine; gEm = vec3(0.0); gR = 1.0;
-        float pth = smoothstep(0.25,0.62, sp.b + (md-0.5)*0.5);
-        #if STYLE == 1
-          float rp = sin((w.x*0.8+w.y*1.7) + n0.r*18.0 + n1.r*4.0); col *= 0.93+0.07*rp; bump += rp*0.35;
-        #elif STYLE == 2
-          float ck = abs(n1.g-0.5); float cr = 1.0-smoothstep(0.0,0.02,ck); col = mix(col, vec3(0.42,0.66,0.85), cr*0.5); gR = mix(0.45,1.5,smoothstep(0.35,0.6,md)); col += step(0.93,n2.a*fine*1.45)*0.25;
-        #elif STYLE == 3
-          float ck = abs(n1.g*0.6+n2.r*0.4-0.5); float cr = 1.0-smoothstep(0.0,0.045,ck); float hot = smoothstep(0.5,0.72,n0.g)*(1.0-pth); gEm += vec3(1.0,0.25,0.04)*cr*hot*(0.42+0.25*sin(uTime*1.7+w.x*0.4)); bump += -cr;
+        vec2 w = vWp.xz; vec4 sp = texture2D(uMap, w/${SIZE}.0 + 0.5); vec4 n0 = texture2D(uN, w/62.0), n1 = texture2D(uN, w/19.0 + 0.3);
+        float big = n0.r*0.6+n0.g*0.4, md = n1.g*0.5+n1.b*0.5, ao = texture2D(uAo, w/${SIZE}.0 + 0.5).r;
+        vec2 ua = w*${(1 / S.a).toFixed(5)}, ub = w*${(1 / S.b).toFixed(5)}; vec4 A = vec4(0.0), B = vec4(0.0), na = vec4(0.0), nb = vec4(0.0);
+        float pth = smoothstep(0.22,0.70, sp.b + (md-0.5)*0.55 + ${S.bare.toFixed(2)}*smoothstep(0.55,0.75,n0.b*0.55+md*0.45));
+        // most pixels show only one of the two surfaces: read only that one
+        if(pth < 0.999) { A = texture2D(tA, ua); na = texture2D(nA, ua); } if(pth > 0.001) { B = texture2D(tB, ub); nb = texture2D(nB, ub); }
+        float k = smoothstep(-0.16,0.16, (pth-0.5)*1.5 + (B.a - A.a)*0.55*(1.0-abs(pth*2.0-1.0)*0.6)); k = mix(k, step(0.5,pth), step(0.499,abs(pth-0.5)));
+        vec3 tint = mix(c1, c2, smoothstep(0.3,0.7,big*0.6+md*0.4)) * 2.0 / (c1 + c2 + 0.004); tint = mix(vec3(1.0), tint, ${S.tint.toFixed(2)}) * (0.80 + 0.40*n1.r*0.5 + 0.40*n0.a*0.5);
+        vec3 col = mix(A.rgb*A.rgb*tint, B.rgb*B.rgb*(0.82+0.36*md), k); vec4 nn = mix(na, nb, k); gN = nn.xy*2.0-1.0; gR = nn.w; gEm = vec3(0.0); float cv = nn.z, hgt = mix(A.a, B.a, k);
+        #if STYLE == 3
+          float hot = smoothstep(0.54,0.78,n0.g+0.18*(md-0.5))*(1.0-k); gEm += vec3(1.0,0.16,0.02)*hot*pow(1.0-smoothstep(0.02,0.30,A.a),1.5)*(0.85+0.35*sin(uTime*1.7+w.x*0.5+n1.r*9.0)); col = mix(col, col*vec3(1.5,1.1,0.9), hot*0.5);
+        #endif
+        float hs = sp.a + (md-0.5)*0.35 + (0.5-hgt)*0.10, hz = smoothstep(0.34,0.44, hs), deep = smoothstep(0.40,0.95, hs);
+        col *= 1.0 - 0.45*smoothstep(0.16,0.36,hs)*(1.0-hz); gR = mix(gR, gR*0.55, smoothstep(0.18,0.36,hs)); // a wet or burnt rim
+        if(hz > 0.0){ vec4 wa = texture2D(uN, w/9.0 + uTime*vec2(0.012,0.007)), wb = texture2D(uN, w/6.3 - uTime*vec2(0.009,0.013)); vec2 rp = (wa.gb - 0.5) + (wb.bg - 0.5);
+        #if STYLE == 3
+          vec3 cr = texture2D(tA, ua*0.72 + rp*0.012 + uTime*0.0012).rgb; float skin = smoothstep(0.10,0.42, dot(cr,vec3(0.7)) + (wa.r-0.5)*0.7); vec3 lava = mix(vec3(1.0,0.62,0.16), ch, smoothstep(0.0,0.45,skin)); col = mix(col, vec3(0.05,0.03,0.025), hz); gEm = mix(gEm, lava*hg*(1.0-skin*0.93)*(0.7+0.5*wb.g), hz); gN = mix(gN, gN*0.3+rp*0.5, hz); gR = mix(gR, 0.7, hz);
         #elif STYLE == 4
-          vec2 tl = abs(fract(w/9.0)-0.5); float ln = smoothstep(0.482,0.495,max(tl.x,tl.y)); col *= 1.0-ln*0.45; bump -= ln*0.8; gR = mix(0.35,1.15,smoothstep(0.4,0.62,md)); col *= 0.9+0.2*step(0.5,fract(floor(w.x/9.0+0.5)*0.37+floor(w.y/9.0+0.5)*0.61));
-        #elif STYLE == 5
-          col += step(0.9,n2.a*fine*1.4)*0.15;
+          col = mix(col, ch*0.10, hz); float arc = pow(1.0-min(1.0,abs(wa.g+wb.b-1.0)*9.0),3.0); gEm += ch*hz*(hg*0.16*deep + arc*hg*2.2*(0.4+0.6*step(0.35,fract(uTime*3.1+n1.r*4.0)))); gN = mix(gN, rp*0.28, hz); gR = mix(gR, 0.06, hz);
+        #else
+          vec3 bed = mix(col, ch, 0.55+0.35*deep)*(1.0-0.35*deep); col = mix(col, bed, hz); gN = mix(gN, rp*${b.style === 2 ? '0.05' : '0.22'}, hz); gR = mix(gR, ${b.style === 5 ? '0.16' : '0.05'}, hz); gEm += ch*hg*hz*deep; float foam = (1.0-smoothstep(0.0,0.05,abs(hs-0.42-0.012*sin(uTime*1.1+w.x))))*${b.style === 1 ? '0.55' : '0.0'}; col = mix(col, vec3(0.95), foam);
         #endif
-        vec3 pc = cp*(0.82+0.36*fine);
-        #if STYLE == 5
-          float pl = fract(w.x/2.4); pc = cp*(0.75+0.25*n1.b+0.12*sin(w.y*2.0+n1.r*20.0)); pc *= 0.72+0.28*smoothstep(0.0,0.05,pl)*smoothstep(1.0,0.95,pl);
-        #endif
-        col = mix(col, pc, pth*0.92);
-        float hz = smoothstep(0.3,0.5, sp.a + (md-0.5)*0.35); float he = hz*(1.0-smoothstep(0.55,0.95,sp.a+(md-0.5)*0.35));
-        col = mix(col, ch*(0.8+0.4*fine), hz); gEm += ch*hg*hz*(0.55+0.45*sin(uTime*2.0+md*16.0+w.x))*(0.5+n2.g); 
-        #if STYLE == 0 || STYLE == 1
-          gR = mix(gR, 0.12, hz); bump = mix(bump, 0.5, hz);
-        #elif STYLE == 2 || STYLE == 5
-          gR = mix(gR, 0.1, hz); bump = mix(bump, 0.5, hz);
-        #endif
-        col *= 0.9+0.2*fine; diffuseColor.rgb = col;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * gR, 0.08, 1.0);')
-        .replace('#include <normal_fragment_maps>', `{ vec2 dB = vec2(dFdx(bump), dFdy(bump)); vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec3 gd = sign(dt)*(dB.x*r1+dB.y*r2); normal = normalize(abs(dt)*normal - 0.11*gd); }`)
+          cv = mix(cv, 1.0, hz); }
+        diffuseColor.rgb = col*(0.45+0.55*ao); gR = mix(gR, 1.0, (1.0-ao)*0.3);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gR, 0.04, 1.0);')
+        .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN.x, 0.0, gN.y, 0.0)).xyz);')
+        .replace('#include <lights_fragment_begin>', LIGHTS)
+        .replace('#include <aomap_fragment>', '{ float oc = cv*ao; reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= oc*oc; reflectedLight.directDiffuse *= 0.55+0.45*cv; }')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gEm;');
     };
     m.defines = { ...(m.defines ?? {}), STYLE: b.style }; m.customProgramCacheKey = () => 'ground' + b.style;
@@ -234,23 +254,27 @@ export class World {
     const count = Math.round((this.R.quality === 0 ? 2600 : this.R.quality === 1 ? 5200 : 8000) * (g0.dens > 0.5 ? 1 : 0.5)), T = 44;
     const pos: number[] = [], up: number[] = []; const r = rnd(12), idx: number[] = [];
     for (let k = 0; k < 5; k++) { const a = k * 2.4 + r(), lean = 0.16 + r() * 0.3, h = 0.65 + r() * 0.5, ox = Math.cos(a) * 0.14, oz = Math.sin(a) * 0.14, wx = -Math.sin(a + 0.6), wz = Math.cos(a + 0.6), w = g0.w; const B = pos.length / 3; for (const [t, ww] of [[0, 1], [0.5, 0.75], [1, 0]]) { const bx = ox + Math.cos(a) * lean * t * t * h, bz = oz + Math.sin(a) * lean * t * t * h; pos.push(bx - wx * w * ww, t * h, bz - wz * w * ww); up.push(t); if (ww > 0) { pos.push(bx + wx * w * ww, t * h, bz + wz * w * ww); up.push(t); } } idx.push(B, B + 1, B + 2, B + 1, B + 3, B + 2, B + 2, B + 3, B + 4); }
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(up, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length / 3).fill([0, 1, 0]).flat(), 3)); g.setIndex(idx);
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(up, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length / 3).fill(0).flatMap((_, i) => { const a = Math.floor(i / 5) * 2.4 + 0.9; return [Math.cos(a) * 0.55, 1, Math.sin(a) * 0.55]; }), 3)); g.setIndex(idx);
     const off = new Float32Array(count * 4); for (let i = 0; i < count; i++) { off[i * 4] = r() * T; off[i * 4 + 1] = r() * T; off[i * 4 + 2] = r() * 6.28; off[i * 4 + 3] = r(); }
     g.setAttribute('iOff', new THREE.InstancedBufferAttribute(off, 4)); g.instanceCount = count;
     const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
-    const U = this.grassU = { uMap: { value: this.tex }, uN: { value: noiseTex }, uC: { value: new THREE.Vector2() }, uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, 0)) }, cr: { value: new THREE.Color(g0.root) }, ct: { value: new THREE.Color(g0.tip) }, uTime: shared.uTime };
+    const U = this.grassU = { uMap: { value: this.tex }, uN: { value: noiseTex }, uC: { value: new THREE.Vector2() }, uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, 0)) }, uAo: { value: this.aoTex }, uCook: shared.uCook, uCookK: shared.uCookK, uSunXZ: shared.uSunXZ, cr: { value: new THREE.Color(g0.root) }, ct: { value: new THREE.Color(g0.tip) }, uTime: shared.uTime };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 iOff; attribute float aT; uniform sampler2D uMap,uN; uniform vec2 uC; uniform vec3 uPush[8]; uniform float uTime; varying float vT; varying float vR;`)
+        attribute vec4 iOff; attribute float aT; uniform sampler2D uMap,uN,uAo; uniform vec2 uC; uniform vec3 uPush[8]; uniform float uTime; varying float vT; varying vec3 vR; varying vec3 vWp;`)
+        .replace('#include <beginnormal_vertex>', 'float gc=cos(iOff.z), gs=sin(iOff.z); vec3 objectNormal = vec3(normal.x*gc-normal.z*gs, normal.y, normal.x*gs+normal.z*gc);')
         .replace('#include <begin_vertex>', `
         vec2 o = uC + mod(iOff.xy - uC, ${T}.0) - ${T / 2}.0; vec4 sp = texture2D(uMap, o/${SIZE}.0+0.5);
         float keep = step(iOff.w*0.96+0.02, sp.g); float sc = keep * ${g0.h.toFixed(2)} * (0.6+0.7*fract(iOff.w*7.31)) * (0.55+0.45*sp.g);
         float cs=cos(iOff.z), sn=sin(iOff.z); vec3 transformed = vec3(position.x*cs-position.z*sn, position.y, position.x*sn+position.z*cs) * vec3(min(sc*1.2,1.0),sc,min(sc*1.2,1.0));
         float wind = (sin(uTime*1.6+o.x*0.35+o.y*0.22)+0.5*sin(uTime*3.7+o.x*1.1))*0.13*${g0.bend.toFixed(2)}; vec2 pu = vec2(wind, wind*0.6);
         for(int i=0;i<8;i++){ vec2 d = o-uPush[i].xy; float l = length(d); float q = max(0.0, 1.0-l/max(uPush[i].z,0.01)); pu += d/max(l,0.05)*q*0.95; transformed.y *= 1.0-q*0.65*aT; }
-        transformed.xz += pu*aT*aT*sc; transformed += vec3(o.x, sp.r, o.y); vT = aT; vR = fract(iOff.w*13.7);`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vR; uniform vec3 cr,ct;').replace('#include <color_fragment>', 'diffuseColor.rgb = mix(cr, ct, vT*(0.55+0.6*vR)) * (0.55+0.45*vT);').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+        transformed.xz += pu*aT*aT*sc; transformed += vec3(o.x, sp.r, o.y); vT = aT; vR = vec3(fract(iOff.w*13.7), texture2D(uN, o/27.0).g, texture2D(uAo, o/${SIZE}.0+0.5).r); vWp = transformed;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying vec3 vR; varying vec3 vWp; uniform vec3 cr,ct; ' + COOK_HEAD).replace('#include <color_fragment>', 'vec3 tip = mix(ct, ct*vec3(1.12,0.96,0.62), smoothstep(0.5,0.85,vR.y+vR.x*0.35-0.2)); diffuseColor.rgb = mix(cr, tip, vT*(0.5+0.6*vR.x)) * (0.30+0.70*vT) * (0.45+0.55*vR.z) * (0.85+0.3*vR.x);').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+        .replace('#include <lights_fragment_begin>', LIGHTS)
+        // light falling through the blade from behind
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * directionalLights[0].color * vT * 0.10 * vR.z;');
     };
     m.customProgramCacheKey = () => 'grass' + b.id;
     this.grass = new THREE.Mesh(g, m); this.grass.frustumCulled = false; this.grass.receiveShadow = true; this.group.add(this.grass);
@@ -258,16 +282,16 @@ export class World {
   push(i: number, x: number, z: number, r: number) { if (this.grassU && i < 8) this.grassU.uPush.value[i].set(x, z, r); }
 
   update(dt: number, cx: number, cz: number) {
-    if (this.grassU) this.grassU.uC.value.set(cx, cz);
+    if (this.grassU) this.grassU.uC.value.set(cx, cz); { const t = shared.uTime.value, k = shared.uCookK.value, s = this.b.cook[2]; k.y = Math.sin(t * 0.21) * 0.02 * s + (s > 1 ? t * 0.004 : 0); k.z = Math.sin(t * 0.33) * 0.013 * s; }
     if (this.texDirty > 0 && (this.texDirty -= dt) <= 0) { this.texDirty = 0; this.upload(); }
     const R = this.R; R.sun.target.position.set(cx, 0, cz); const d = this.b.sunDir; R.sun.position.set(cx + d[0] * 45, d[1] * 45, cz + d[2] * 45);
     if (this.visDirty || Math.hypot(cx - this.lastVis.x, cz - this.lastVis.y) > 2.5) {
       this.visDirty = false; this.lastVis.set(cx, cz); for (const b of this.batches.values()) b.begin();
-      for (const p of this.props) { if (!p.alive || Math.abs(p.x - cx) > 27 + p.s * 2 || p.z - cz > 17 + p.s * 2 || p.z - cz < -30) continue; let b = this.batches.get(p.kind); if (!b) { b = new Batch(props[p.kind].make(), 90, { fade: true }); this.batches.set(p.kind, b); this.group.add(b.mesh); } b.add(p.m, 0, 0, 0, 0); }
+      for (const p of this.props) { if (!p.alive || Math.abs(p.x - cx) > 27 + p.s * 2 || p.z - cz > 17 + p.s * 2 || p.z - cz < -30) continue; let b = this.batches.get(p.kind); if (!b) { b = new Batch(withLod(props[p.kind].make), 90, { fade: true }); this.batches.set(p.kind, b); this.group.add(b.mesh); } b.add(p.m, 0, 0, 0, 0); }
       for (const b of this.batches.values()) b.end();
     }
   }
-  dispose() { this.R.scene.remove(this.group); this.far.geometry.dispose(); (this.far.material as THREE.Material).dispose(); for (const b of this.batches.values()) b.dispose(); this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); if (this.grass) { this.grass.geometry.dispose(); (this.grass.material as THREE.Material).dispose(); } this.tex.dispose(); }
+  dispose() { this.R.scene.remove(this.group); this.far.geometry.dispose(); (this.far.material as THREE.Material).dispose(); for (const b of this.batches.values()) b.dispose(); this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); if (this.grass) { this.grass.geometry.dispose(); (this.grass.material as THREE.Material).dispose(); } this.tex.dispose(); this.aoTex.dispose(); }
 }
 export const clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 export function segDist(x: number, z: number, a: [number, number], b: [number, number]) { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
