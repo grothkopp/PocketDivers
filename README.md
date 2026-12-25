@@ -1,6 +1,6 @@
 # PocketDivers
 
-A small top-down co-op shooter for the phone browser, in German. The United Suburbs shrink their soldiers to seven centimetres to save money and drop them into gardens, freezers and basements in tin cans. Clear the objective, call in support with arrow codes, get on the bus.
+A small top-down co-op shooter for the phone browser, in German. The United Suburbs shrink their soldiers to seven centimetres to save money and drop them into gardens, freezers and basements in tin cans. Clear the objective, throw the air strikes you find lying around, pick an upgrade every time the bar fills up, get on the bus with your weapon.
 
 Play: https://grothkopp.github.io/PocketDivers/ (landscape, works offline after the first visit)
 

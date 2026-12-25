@@ -30,7 +30,7 @@ function preview(p: Planet) {
   if (dio?.p === p.id) return; dio?.w.dispose(); dio?.t.remove();
   const w = new World(R, biomes[p.biome], 21, [{ x: 0, z: 0, r: 3.4, tag: 'spawn' }], [[[0, 0], [30, -22]]]); fx.reset(w); R.fx.flash = 0; dio = { w, t: mkTrooper(), p: p.id, time: 0, turn: 0.35 };
 }
-function mkTrooper() { const L = save.loadout; const t = new Trooper(suits.find(s => s.id === L.suit) ?? suits[0], capes.find(c => c.id === L.cape) ?? capes[0]).addTo(R.scene); t.setGun(weapons[L.primary].model); return t; }
+function mkTrooper() { const L = save.loadout; const t = new Trooper(suits.find(s => s.id === L.suit) ?? suits[0], capes.find(c => c.id === L.cape) ?? capes[0]).addTo(R.scene); t.setGun(weapons[save.gun?.id ?? 'dienst'].model); return t; }
 function dropDio() { dio?.w.dispose(); dio?.t.remove(); dio = null; }
 function drawDio(dt: number) {
   const d = dio!; d.time += dt; const y = d.w.y(0, 0); fx.beginFrame(); d.w.update(dt, 0, 0); const fr = menu.free(); d.turn += ((menu.tab === 'kleider' && fr !== null ? 2.75 : 0.35) - d.turn) * Math.min(1, dt * 4); d.t.pose(dt, 0, y, 0, d.turn + Math.sin(d.time * 0.3) * 0.12, 0, 0, 0, 0); d.w.push(0, 0, 0, 0.9);

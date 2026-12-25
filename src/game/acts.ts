@@ -29,7 +29,7 @@ export class Act {
     const at = (x: number, z: number) => { const k = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L)); return { x: x0 + dx * k, z: z0 + dz * k }; };
     const off = (q: { x: number; z: number }) => { const c = at(q.x, q.z); return { ...c, d: Math.hypot(q.x - c.x, q.z - c.z) }; };
     for (const e of g.enemies as Enemy[]) { if (e.dead || e.y > 4 || this.hit.has(e.id)) continue; const c = off(e); if (c.d > r + e.def.r * 0.6) continue; this.hit.add(e.id); const l = c.d || 1; g.damageEnemy(e, e.def.boss ? 420 : 2600, 9, (e.x - c.x) / l, (e.z - c.z) / l, 12, g.player, true); if (e.dead) this.kills++; }
-    for (const s of g.soldiers as Soldier[]) { if (s.mode === 'pod' || s.mode === 'gone' || s.inv > 0 || this.hit.has(-1 - s.id)) continue; const c = off(s); if (c.d > r) continue; this.hit.add(-1 - s.id); const live = s.mode !== 'dead'; g.hurt(s, 74, this.d.cause); g.launch(s, c.x, c.z, 11); if (s === g.player && (g.code || g.dialOpen)) { g.code = null; g.dialOpen = false; g.dialReset(); } if (live && (s.mode as string) === 'dead') this.kills++; }
+    for (const s of g.soldiers as Soldier[]) { if (s.mode === 'pod' || s.mode === 'gone' || s.inv > 0 || this.hit.has(-1 - s.id)) continue; const c = off(s); if (c.d > r) continue; this.hit.add(-1 - s.id); const live = s.mode !== 'dead'; g.hurt(s, 74, this.d.cause); g.launch(s, c.x, c.z, 11); if (live && (s.mode as string) === 'dead') this.kills++; }
     const m = { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }; for (const p of [...g.world.near(m.x, m.z, r + Math.sqrt(L) / 2 + 2)]) if (p.s > 0.01 && Math.hypot(p.x, p.z) < 46 && off(p).d < r) g.breakProp(p);
     for (const n of g.nests) if (n.alive && off(n).d < r && !this.nests.has(n)) { this.nests.add(n); if (--n.hp <= 0) g.closeNest(n, g.player); }
   }
@@ -59,5 +59,5 @@ export class Act {
     if (u > P) { this.n++; this.t0 = t; this.done = false; } return false;
   }
   private crowd() { const g = this.g, p = g.player; let b = { x: p.x, z: p.z }, m = 2; for (const e of g.enemies) { if (e.dead || Math.hypot(e.x - p.x, e.z - p.z) > 15) continue; const n = g.enemies.filter(q => !q.dead && Math.hypot(q.x - e.x, q.z - e.z) < 4).length; if (n > m) { m = n; b = { x: e.x, z: e.z }; } } return b; }
-  private end() { this.o.removeFromParent(); const g = this.g; if (this.kills > 3) { g.note(4 + this.kills * 0.08, `${this.d.note} erledigt ${this.kills} Vorgänge. Ohne Antrag.`); if (g.phase === 'play' && !g.dialOpen) g.hud.toast(`${this.kills} erledigt`, this.d.bye, 'streak'); } return true; }
+  private end() { this.o.removeFromParent(); const g = this.g; if (this.kills > 3) { g.note(4 + this.kills * 0.08, `${this.d.note} erledigt ${this.kills} Vorgänge. Ohne Antrag.`); if (g.phase === 'play') g.hud.toast(`${this.kills} erledigt`, this.d.bye, 'streak'); } return true; }
 }
