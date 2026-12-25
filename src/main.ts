@@ -21,7 +21,7 @@ try { R = new Renderer(canvas); } catch (e) { boot!.innerHTML = '<p>Dieses Gerä
 let autoQ = matchMedia('(pointer:coarse)').matches ? 1 : 2;
 const quality = () => (save.set.quality < 0 ? autoQ : save.set.quality);
 const applyQ = () => { R.setQuality(quality()); fx.density = [0.45, 0.8, 1][quality()]; };
-const fx = new Fx(R.scene, R.points); applyQ();
+const fx = new Fx(R.gl, R.scene, R.points); applyQ();
 const hud = new Hud(ui); let introT = 0, begun = true; let game: Game | null = null, paused = false, last = 0;
 
 // ---- diorama behind the menus

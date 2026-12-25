@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { lod } from '../gfx/build';
 import { shared } from '../gfx/material';
 
 const fsVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -25,12 +25,8 @@ export class Renderer {
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
     this.gl.info.autoReset = false;
-    const pm = new THREE.PMREMGenerator(this.gl);
-    this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.35;
-    pm.dispose();
     const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(1536, 1536);
-    s.shadow.camera.near = 1; s.shadow.camera.far = 90; s.shadow.bias = -0.0006; s.shadow.normalBias = 0.04; s.shadow.radius = 2;
+    s.shadow.camera.near = 1; s.shadow.camera.far = 90; s.shadow.bias = -0.0009; s.shadow.normalBias = 0.07; s.shadow.radius = 2;
     this.scene.add(s, s.target, this.hemi);
     for (let i = 0; i < 3; i++) { const p = new THREE.PointLight(0xffaa55, 0, 14, 1.6); this.points.push(p); this.scene.add(p); }
     this.scene.fog = new THREE.Fog(0x88aa99, 34, 80);
@@ -43,9 +39,9 @@ export class Renderer {
     this.comp = mk(`varying vec2 vUv; uniform sampler2D t, tb, tw; uniform float bloom, vig, exposure, lift, gain, sat, contrast, hurt, flash, focus, tilt, desat, fade; uniform vec2 px; uniform float time;
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
       void main(){
-        float d = abs(vUv.y - focus); float k = smoothstep(0.24, 0.62, d) * tilt;
+        float d = abs(vUv.y - focus); float k = smoothstep(0.30, 0.72, d) * tilt;
         vec3 sh = texture2D(t, vUv).rgb; vec3 bl = texture2D(tb, vUv).rgb; vec3 wide = texture2D(tw, vUv).rgb;
-        vec3 c = mix(sh, bl, k);
+        vec3 c = mix(sh + clamp(sh - bl, -0.25, 0.25) * 0.22, bl, k); c = max(c, 0.0);
         vec3 br = max(wide - 0.85, 0.0) + max(bl - 1.1, 0.0)*0.6; c += br * bloom;
         c = aces(c * exposure);
         c = pow(c, vec3(1.0/2.2)); c = (c - 0.5) * contrast + 0.5; c = c*gain + lift;
@@ -57,16 +53,25 @@ export class Renderer {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.quad.frustumCulled = false; this.qs.add(this.quad);
     this.resize();
   }
-  grade(g: Grade) { const u = this.comp.uniforms; u.exposure.value = g.exposure; u.lift.value = g.lift; u.gain.value = g.gain; u.sat.value = g.sat; u.contrast.value = g.contrast; u.vig.value = g.vignette; u.bloom.value = g.bloom; }
+  private env: THREE.WebGLRenderTarget | null = null; private envId = '';
+  /** What shiny things reflect: the planet's own sky, a low sun and a few bright openings instead of a studio. */
+  setEnv(id: string, c: [number, number, number, number], sun: [number, number, number]) {
+    if (this.envId === id) return; this.envId = id; const k = (h: number) => ({ value: new THREE.Color(h) });
+    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { a: k(c[0]), b: k(c[1]), g: k(c[2]), s: k(c[3]), d: { value: new THREE.Vector3(...sun).normalize() } }, vertexShader: 'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: `varying vec3 v; uniform vec3 a,b,g,s,d; void main(){ vec3 n = normalize(v); float y = n.y; vec3 c = y > 0.0 ? mix(b, a, pow(y,0.6)) : mix(b*0.55, g*0.6, smoothstep(0.0,-0.35,y)); float k = max(0.0,dot(n,d)); c += s*(pow(k,6.0)*0.9 + pow(k,60.0)*14.0);
+        float an = atan(n.z,n.x); c += b*smoothstep(0.12,0.2,y)*smoothstep(0.62,0.5,y)*smoothstep(0.55,0.75,sin(an*3.0+1.0))*2.2; c *= 1.0-0.6*smoothstep(0.06,0.0,y)*smoothstep(-0.12,0.0,y)*(0.5+0.5*sin(an*17.0)*sin(an*7.0)); gl_FragColor = vec4(c,1.0); }` });
+    const sc = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 20); sc.add(new THREE.Mesh(g, m)); const pm = new THREE.PMREMGenerator(this.gl), old = this.env; this.env = pm.fromScene(sc, 0.02); this.scene.environment = this.env.texture; pm.dispose(); g.dispose(); m.dispose(); old?.dispose();
+  }
+  grade(g: Grade) { const u = this.comp.uniforms; u.exposure.value = g.exposure; u.lift.value = g.lift; u.gain.value = g.gain; u.sat.value = g.sat; u.contrast.value = g.contrast; u.vig.value = g.vignette * 0.55; u.bloom.value = g.bloom; }
   setQuality(q: number) {
-    this.quality = q;
+    this.quality = q; lod.low = q === 0; lod.mid = q < 2; shared.uLow.value = q < 2 ? 1 : 0;
     const sm = [1024, 1536, 2048][q]; this.sun.shadow.mapSize.set(sm, sm); this.sun.shadow.map?.dispose(); (this.sun.shadow as any).map = null;
     this.gl.shadowMap.type = q === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     this.resize(true);
   }
   resize(force = false) {
     const w = Math.max(1, this.canvas.clientWidth || window.innerWidth), h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
-    const cap = [1.15, 1.6, 2.1][this.quality];
+    const cap = [1.15, 1.5, 2.1][this.quality];
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
     if (!force && w === this.w && h === this.h && dpr === this.dpr) return false;
     this.w = w; this.h = h; this.dpr = dpr;

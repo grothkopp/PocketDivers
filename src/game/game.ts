@@ -3,6 +3,7 @@ import type { Renderer } from '../engine/render';
 import { Fx, S } from '../engine/fx';
 import { audio } from '../engine/audio';
 import { Batch, toyMaterial } from '../gfx/material';
+import { withLod } from '../gfx/build';
 import { enemyModels, rnd, dungBall } from '../gfx/models';
 import { objGeo } from '../gfx/objects';
 import { battery } from '../gfx/props';
@@ -137,7 +138,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ enemies
-  batch(k: string) { let b = this.eb.get(k); if (!b) { b = new Batch(enemyModels[k](), EDEF[k].boss ? 2 : 60); this.eb.set(k, b); this.scene.add(b.mesh); } return b; }
+  batch(k: string) { let b = this.eb.get(k); if (!b) { b = new Batch(withLod(enemyModels[k]), EDEF[k].boss ? 2 : 60, { crowd: !EDEF[k].boss }); this.eb.set(k, b); this.scene.add(b.mesh); } return b; }
   obatch(k: string, max = 40, geo?: () => THREE.BufferGeometry) { let b = this.ob.get(k); if (!b) { b = new Batch(geo ? geo() : objGeo(k), max, { cast: k !== 'bullet' && k !== 'staple' }); this.ob.set(k, b); this.scene.add(b.mesh); } return b; }
   rollEnemy(maxCost = 99): string { const l = factions[this.only ? this.only : this.guest && Math.random() < 0.4 ? this.guest : this.cfg.planet.faction].swarm.filter(e => e[2] <= this.cfg.diff && EDEF[e[0]].cost <= maxCost && this.enemies.reduce((n, q) => n + (q.def.id === e[0] && !q.dead ? 1 : 0), 0) < EDEF[e[0]].max); let t = l.reduce((a, c) => a + c[1], 0) * Math.random(); for (const c of l) { t -= c[1]; if (t <= 0) return c[0]; } return l[0]?.[0] ?? factions[this.cfg.planet.faction].swarm[0][0]; }
   spawnEnemy(id: string, x: number, z: number, awake = true, lift = 0): Enemy | null {

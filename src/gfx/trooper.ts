@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { soldierParts, soldierHip, soldierShoulder, guns, type Skin } from './models';
+import { castBig, withLod } from './build';
 import { toyMaterial } from './material';
 
 const gunCache = new Map<string, THREE.BufferGeometry>();
-export const gunGeo = (id: string) => { let g = gunCache.get(id); if (!g) gunCache.set(id, g = (guns[id] ?? guns.rifle)()); return g; };
+export const gunGeo = (id: string) => { let g = gunCache.get(id); if (!g) gunCache.set(id, g = withLod(guns[id] ?? guns.rifle)); return g; };
 
 function towel(a: number, b: number) {
   const c = document.createElement('canvas'); c.width = 64; c.height = 96; const g = c.getContext('2d')!; const A = '#' + a.toString(16).padStart(6, '0'), B = '#' + b.toString(16).padStart(6, '0');
@@ -17,7 +18,7 @@ export class Trooper {
   state = { value: new THREE.Vector4() }; private phase = 0; private cape: THREE.Mesh; private chain: THREE.Vector3[] = []; private vel: THREE.Vector3[] = []; private gunId = ''; recoil = 0; private mats: THREE.Material[] = []; private geos: THREE.BufferGeometry[] = []; private bob = 0;
   constructor(skin: Skin, cape: { a: number; b: number }) {
     const p = soldierParts(skin), { mat, depth } = toyMaterial(false, this.state); this.mats.push(mat, depth); this.geos.push(p.body, p.head, p.legL, p.legR, p.armL, p.armR);
-    const mk = (g: THREE.BufferGeometry, x: number, y: number, z: number, to: THREE.Object3D) => { const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.position.set(x, y, z); to.add(m); return m; };
+    const mk = (g: THREE.BufferGeometry, x: number, y: number, z: number, to: THREE.Object3D) => { const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; castBig(m); m.position.set(x, y, z); to.add(m); return m; };
     this.root.add(this.spin); this.spin.add(this.upper); mk(p.body, 0, 0, 0, this.upper); this.head = mk(p.head, 0, 1.38, 0, this.upper);
     this.legs = [mk(p.legL, -0.15, soldierHip, 0, this.spin), mk(p.legR, 0.15, soldierHip, 0, this.spin)]; this.arms = [mk(p.armL, -0.36, soldierShoulder, 0, this.upper), mk(p.armR, 0.36, soldierShoulder, 0, this.upper)];
     this.gun = mk(gunGeo('rifle'), 0.12, 0.98, 0.42, this.upper);
