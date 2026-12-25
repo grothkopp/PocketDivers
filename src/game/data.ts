@@ -1,47 +1,44 @@
 import type { Result } from './types';
 import type { Save } from '../save';
 export type Faction = 'krabbler' | 'geraete' | 'zwerge';
-export type Dir = 'U' | 'D' | 'L' | 'R';
 
 // ------------------------------------------------------------------ weapons
 export interface Weapon {
-  id: string; name: string; model: string; desc: string; slot: 'primary' | 'support';
-  dmg: number; rpm: number; mag: number; reserve: number; reload: number; spread: number; range: number; pen: number; speed: number; pellets: number; pierce: number;
-  knock: number; sfx: string; col: number; shake: number; price: number; rank: number;
+  id: string; name: string; model: string; desc: string;
+  dmg: number; rpm: number; mag: number; reload: number; spread: number; range: number; pen: number; speed: number; pellets: number; pierce: number;
+  knock: number; sfx: string; col: number; shake: number;
+  /** rank from which it lies around in crates */
+  rank: number;
   kind: 'bullet' | 'rocket' | 'flame' | 'beam'; blast?: number; auto?: boolean;
 }
-const W = (o: Partial<Weapon> & Pick<Weapon, 'id' | 'name' | 'model' | 'desc'>): Weapon => ({ slot: 'primary', dmg: 20, rpm: 600, mag: 30, reserve: 6, reload: 1.6, spread: 0.04, range: 19, pen: 1, speed: 46, pellets: 1, pierce: 0, knock: 1, sfx: 'rifle', col: 0xffd070, shake: 0.06, price: 0, rank: 0, kind: 'bullet', ...o });
+const W = (o: Partial<Weapon> & Pick<Weapon, 'id' | 'name' | 'model' | 'desc'>): Weapon => ({ dmg: 20, rpm: 600, mag: 30, reload: 1.6, spread: 0.04, range: 19, pen: 1, speed: 46, pellets: 1, pierce: 0, knock: 1, sfx: 'rifle', col: 0xffd070, shake: 0.06, rank: 0, kind: 'bullet', ...o });
 export const weapons: Record<string, Weapon> = Object.fromEntries([
   W({ id: 'dienst', name: 'Dienstgewehr 08/15', model: 'rifle', desc: 'Der Standard. Wörtlich.', dmg: 21, rpm: 560, mag: 36 }),
-  W({ id: 'tacker', name: 'Tacker „Heftig“', model: 'tacker', desc: 'Heftet Gegner ab. Schnell, laut, keine Rückgabe.', dmg: 13, rpm: 980, mag: 60, spread: 0.1, range: 14, reload: 1.3, col: 0xdfe8ff, sfx: 'tacker', shake: 0.04, price: 60, rank: 1 }),
-  W({ id: 'familie', name: 'Familienpackung', model: 'shotgun', desc: 'Neun Kugeln für die ganze Verwandtschaft.', dmg: 17, pellets: 9, rpm: 105, mag: 8, spread: 0.24, range: 12, reload: 2.1, knock: 5, sfx: 'shotgun', shake: 0.28, col: 0xffb050, price: 90, rank: 2 }),
-  W({ id: 'rotstift', name: 'Rotstift', model: 'marksman', desc: 'Streicht Stellen. Durchdringt Panzer und Budgets.', dmg: 82, rpm: 115, mag: 12, spread: 0.005, range: 26, pen: 2, pierce: 2, speed: 70, reload: 1.9, knock: 3, sfx: 'marksman', shake: 0.2, col: 0xff5a4a, price: 140, rank: 4 }),
-  W({ id: 'leuchte', name: 'Taschenlampe, sehr hell', model: 'beam', desc: 'Dauerstrahl. Überhitzt statt nachzuladen.', dmg: 9, rpm: 1200, mag: 100, reserve: 99, reload: 2.2, spread: 0, range: 16, pen: 2, kind: 'beam', sfx: 'beam', shake: 0.02, col: 0x9af4ff, price: 180, rank: 6 }),
-  W({ id: 'mg', name: 'MG „Laubsauger“', model: 'mg', slot: 'support', desc: 'Laut, rücksichtslos, vor 8 Uhr verboten.', dmg: 25, rpm: 900, mag: 150, reserve: 1, reload: 3.4, spread: 0.08, range: 22, pen: 2, knock: 2, sfx: 'mg', shake: 0.12, col: 0xffa040 }),
-  W({ id: 'rakete', name: 'Silvesterrakete', model: 'rocket', slot: 'support', desc: 'Restbestand. Anwohner wurden informiert.', dmg: 520, rpm: 60, mag: 1, reserve: 5, reload: 1.9, spread: 0.01, range: 30, pen: 3, speed: 24, kind: 'rocket', blast: 3.4, sfx: 'rocket', shake: 0.5 }),
-  W({ id: 'flamme', name: 'Unkrautbrenner', model: 'flame', slot: 'support', desc: 'Laut Packung nicht für Lebewesen geeignet.', dmg: 9, rpm: 1100, mag: 160, reserve: 1, reload: 2.8, spread: 0.18, range: 8, pen: 2, speed: 15, kind: 'flame', pierce: 9, sfx: 'flame', shake: 0.03, knock: 0.3 }),
+  W({ id: 'tacker', name: 'Tacker „Heftig“', model: 'tacker', desc: 'Heftet Gegner ab. Schnell, laut, keine Rückgabe.', dmg: 13, rpm: 980, mag: 60, spread: 0.1, range: 14, reload: 1.3, col: 0xdfe8ff, sfx: 'tacker', shake: 0.04, rank: 0 }),
+  W({ id: 'familie', name: 'Familienpackung', model: 'shotgun', desc: 'Neun Kugeln für die ganze Verwandtschaft.', dmg: 17, pellets: 9, rpm: 105, mag: 8, spread: 0.24, range: 12, reload: 2.1, knock: 5, sfx: 'shotgun', shake: 0.28, col: 0xffb050, rank: 0 }),
+  W({ id: 'rotstift', name: 'Rotstift', model: 'marksman', desc: 'Streicht Stellen. Durchdringt Panzer und Budgets.', dmg: 82, rpm: 115, mag: 12, spread: 0.005, range: 26, pen: 2, pierce: 2, speed: 70, reload: 1.9, knock: 3, sfx: 'marksman', shake: 0.2, col: 0xff5a4a, rank: 2 }),
+  W({ id: 'leuchte', name: 'Taschenlampe, sehr hell', model: 'beam', desc: 'Dauerstrahl. Überhitzt statt nachzuladen.', dmg: 9, rpm: 1200, mag: 100, reload: 2.2, spread: 0, range: 16, pen: 2, kind: 'beam', sfx: 'beam', shake: 0.02, col: 0x9af4ff, rank: 4 }),
+  W({ id: 'mg', name: 'MG „Laubsauger“', model: 'mg', desc: 'Laut, rücksichtslos, vor 8 Uhr verboten.', dmg: 25, rpm: 900, mag: 150, reload: 3.4, spread: 0.08, range: 22, pen: 2, knock: 2, sfx: 'mg', shake: 0.12, col: 0xffa040, rank: 1 }),
+  W({ id: 'rakete', name: 'Silvesterrakete', model: 'rocket', desc: 'Restbestand. Anwohner wurden informiert.', dmg: 520, rpm: 60, mag: 1, reload: 1.9, spread: 0.01, range: 30, pen: 3, speed: 24, kind: 'rocket', blast: 3.4, sfx: 'rocket', shake: 0.5, rank: 3 }),
+  W({ id: 'flamme', name: 'Unkrautbrenner', model: 'flame', desc: 'Laut Packung nicht für Lebewesen geeignet.', dmg: 9, rpm: 1100, mag: 160, reload: 2.8, spread: 0.18, range: 8, pen: 2, speed: 15, kind: 'flame', pierce: 9, sfx: 'flame', shake: 0.03, knock: 0.3, rank: 0 }),
 ].map(w => [w.id, w]));
 
 // ------------------------------------------------------------------ stratagems: "Anträge"
-export interface Strat { id: string; name: string; code: Dir[]; cd: number; delay: number; desc: string; price: number; rank: number; icon: string; group: 'orbital' | 'luft' | 'geraet' | 'waffe' | 'basis'; col: string; uses?: number }
-const C = (s: string) => s.split('') as Dir[];
+export interface Strat { id: string; name: string; delay: number; desc: string; rank: number; /** how often it turns up */ w: number; icon: string; group: 'orbital' | 'luft' | 'geraet' | 'basis'; col: string }
 export const strats: Record<string, Strat> = Object.fromEntries(([
-  { id: 'brotzeit', name: 'Brotzeit', code: C('DDUR'), cd: 70, delay: 3, desc: 'Brotdose mit Munition, Granaten und Kurzen. Steht jedem zu.', price: 0, rank: 0, icon: 'box', group: 'basis', col: '#58b8ff' },
-  { id: 'ordnungsruf', name: 'Ordnungsruf', code: C('RRU'), cd: 38, delay: 1.6, desc: 'Ein einzelner, sehr deutlicher Einschlag aus dem Orbit.', price: 0, rank: 0, icon: 'bolt', group: 'orbital', col: '#ff5a3c' },
-  { id: 'luftpost', name: 'Luftpost', code: C('URDR'), cd: 34, delay: 1.5, desc: 'Fünf Pakete in einer Reihe. Zustellung ohne Klingeln.', price: 0, rank: 0, icon: 'plane', group: 'luft', col: '#ff5a3c' },
-  { id: 'sprenger', name: 'Rasensprenger', code: C('DURUL'), cd: 85, delay: 2.5, desc: 'Automatisches Geschütz. Kennt keine Nachbarn, nur Ziele.', price: 40, rank: 1, icon: 'turret', group: 'geraet', col: '#6fd06a' },
-  { id: 'mg', name: 'MG „Laubsauger“', code: C('DLDUR'), cd: 100, delay: 2.5, desc: 'Schwere Waffe in der Dose. Der Vorbesitzer braucht sie nicht mehr.', price: 40, rank: 1, icon: 'gun', group: 'waffe', col: '#58b8ff' },
-  { id: 'grillanzuender', name: 'Grillanzünder', code: C('URDU'), cd: 42, delay: 1.5, desc: 'Eine Wand aus Feuer. Abstand halten, Würstchen bereithalten.', price: 70, rank: 2, icon: 'flame', group: 'luft', col: '#ff5a3c' },
-  { id: 'bausteine', name: 'Bausteine', code: C('DLUU'), cd: 60, delay: 2, desc: 'Verstreut kleine bunte Steine. In 40 Staaten geächtet, bei uns ab 4 Jahren.', price: 60, rank: 2, icon: 'brick', group: 'geraet', col: '#6fd06a' },
-  { id: 'rakete', name: 'Silvesterrakete', code: C('DDLUR'), cd: 110, delay: 2.5, desc: 'Panzerbrechend und ein bisschen festlich.', price: 90, rank: 3, icon: 'rocket', group: 'waffe', col: '#58b8ff' },
-  { id: 'hagel', name: 'Hagelschaden', code: C('RDULR'), cd: 78, delay: 2, desc: 'Zweiundzwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', price: 110, rank: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
-  { id: 'fliegenfalle', name: 'Fliegenfalle', code: C('DURLU'), cd: 95, delay: 2.5, desc: 'Blaues Licht, das brutzelt. Auch bei dir.', price: 120, rank: 4, icon: 'zap', group: 'geraet', col: '#6fd06a' },
-  { id: 'flamme', name: 'Unkrautbrenner', code: C('DLUDU'), cd: 100, delay: 2.5, desc: 'Für hartnäckiges Unkraut mit sechs Beinen.', price: 120, rank: 4, icon: 'flame', group: 'waffe', col: '#58b8ff' },
-  { id: 'glocke', name: 'Käseglocke', code: C('DDLR'), cd: 75, delay: 1.2, desc: 'Schutzkuppel. Gegner müssen raus, drinnen heilt man. Der Geruch bleibt in der Uniform.', price: 130, rank: 5, icon: 'dome', group: 'geraet', col: '#6fd06a' },
-  { id: 'lupe', name: 'Die Lupe', code: C('RDLU'), cd: 110, delay: 2, desc: 'Gebündeltes Sonnenlicht aus dem Orbit. Kindheitserinnerungen inklusive.', price: 180, rank: 6, icon: 'lens', group: 'orbital', col: '#ff5a3c' },
-  { id: 'boeller', name: 'Böllerwerfer', code: C('DURRD'), cd: 100, delay: 2.5, desc: 'Mörsergeschütz. Trifft alles, auch das Richtige.', price: 160, rank: 6, icon: 'mortar', group: 'geraet', col: '#6fd06a' },
-  { id: 'abfluss', name: 'Abfluss', code: C('RUDDL'), cd: 90, delay: 1.6, desc: 'Saugt alles in ein Loch. Wohin, klärt eine Kommission.', price: 200, rank: 8, icon: 'drain', group: 'orbital', col: '#ff5a3c' },
-  { id: 'stiefel', name: 'Der Stiefel', code: C('DUUDLR'), cd: 75, delay: 2.6, desc: 'Größe 46, linker Fuß. Der Völkerrechtler ist im Urlaub.', price: 260, rank: 10, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
+  { id: 'brotzeit', name: 'Brotzeit', delay: 3, desc: 'Brotdose mit Granaten und Kurzen, reicht für fünf Kollegen.', rank: 0, w: 3, icon: 'box', group: 'basis', col: '#58b8ff' },
+  { id: 'ordnungsruf', name: 'Ordnungsruf', delay: 1.6, desc: 'Ein einzelner, sehr deutlicher Einschlag aus dem Orbit.', rank: 0, w: 5, icon: 'bolt', group: 'orbital', col: '#ff5a3c' },
+  { id: 'luftpost', name: 'Luftpost', delay: 1.5, desc: 'Fünf Pakete in einer Reihe. Zustellung ohne Klingeln.', rank: 0, w: 5, icon: 'plane', group: 'luft', col: '#ff5a3c' },
+  { id: 'sprenger', name: 'Rasensprenger', delay: 2.5, desc: 'Automatisches Geschütz. Kennt keine Nachbarn, nur Ziele.', rank: 0, w: 4, icon: 'turret', group: 'geraet', col: '#6fd06a' },
+  { id: 'grillanzuender', name: 'Grillanzünder', delay: 1.5, desc: 'Eine Wand aus Feuer. Abstand halten, Würstchen bereithalten.', rank: 1, w: 4, icon: 'flame', group: 'luft', col: '#ff5a3c' },
+  { id: 'bausteine', name: 'Bausteine', delay: 2, desc: 'Verstreut kleine bunte Steine. In 40 Staaten geächtet, bei uns ab 4 Jahren.', rank: 1, w: 3, icon: 'brick', group: 'geraet', col: '#6fd06a' },
+  { id: 'hagel', name: 'Hagelschaden', delay: 2, desc: 'Zweiundzwanzig Granaten, grob in die richtige Richtung. Nicht versichert.', rank: 2, w: 3, icon: 'hail', group: 'orbital', col: '#ff5a3c' },
+  { id: 'fliegenfalle', name: 'Fliegenfalle', delay: 2.5, desc: 'Blaues Licht, das brutzelt. Auch bei dir.', rank: 3, w: 2.5, icon: 'zap', group: 'geraet', col: '#6fd06a' },
+  { id: 'glocke', name: 'Käseglocke', delay: 1.2, desc: 'Schutzkuppel. Gegner müssen raus, drinnen heilt man. Der Geruch bleibt in der Uniform.', rank: 4, w: 2, icon: 'dome', group: 'geraet', col: '#6fd06a' },
+  { id: 'lupe', name: 'Die Lupe', delay: 2, desc: 'Gebündeltes Sonnenlicht aus dem Orbit. Kindheitserinnerungen inklusive.', rank: 4, w: 2, icon: 'lens', group: 'orbital', col: '#ff5a3c' },
+  { id: 'boeller', name: 'Böllerwerfer', delay: 2.5, desc: 'Mörsergeschütz. Trifft alles, auch das Richtige.', rank: 5, w: 2, icon: 'mortar', group: 'geraet', col: '#6fd06a' },
+  { id: 'abfluss', name: 'Abfluss', delay: 1.6, desc: 'Saugt alles in ein Loch. Wohin, klärt eine Kommission.', rank: 6, w: 1.5, icon: 'drain', group: 'orbital', col: '#ff5a3c' },
+  { id: 'stiefel', name: 'Der Stiefel', delay: 2.6, desc: 'Größe 46, linker Fuß. Der Völkerrechtler ist im Urlaub.', rank: 8, w: 1, icon: 'boot', group: 'orbital', col: '#ff5a3c' },
 ] as Strat[]).map(s => [s.id, s]));
 
 // ------------------------------------------------------------------ enemies
@@ -97,7 +94,7 @@ export type MissionType = 'nester' | 'formular' | 'batterie' | 'flagge' | 'boss'
 export const missionTypes: Record<MissionType, { name: string; brief: string; rank: number }> = {
   nester: { name: 'Schädlinge abmelden', brief: 'Alle Nester mit Granaten oder Anträgen schließen. Die Bewohner wurden angeschrieben und haben nicht reagiert.', rank: 0 },
   flagge: { name: 'Geschirrtuch hissen', brief: 'An jedem Mast das Tuch der Vereinigten Vororte hissen und daneben stehen bleiben, bis es oben ist.', rank: 0 },
-  formular: { name: 'Formular A38 einreichen', brief: 'Terminals suchen, Code eingeben, Upload verteidigen. Der Server ist ein Kollege namens Bernd, also dauert es.', rank: 1 },
+  formular: { name: 'Formular A38 einreichen', brief: 'Terminals suchen, Formular abgeben, Upload verteidigen. Der Server ist ein Kollege namens Bernd, also dauert es.', rank: 1 },
   batterie: { name: 'Batterien wechseln', brief: 'Batterien zum Sendemast tragen. Mit Batterie im Arm kannst du nicht schießen. Das ist so gewollt.', rank: 2 },
   rakete: { name: 'Silvester vorziehen', brief: 'Rakete scharf machen, Countdown überstehen, weit weggehen. Anwohner gelten als Publikum.', rank: 3 },
   boss: { name: 'Personalgespräch mit dem Chef', brief: 'Erst ein Nest räumen, dann zum Chef gehen. Kündigungsfrist: ein Magazin.', rank: 4 },
@@ -105,8 +102,8 @@ export const missionTypes: Record<MissionType, { name: string; brief: string; ra
 /** special conditions some offers come with */
 export const twists = [
   { id: 'schwerkraft', name: 'Schwerkraft im Rückstand', brief: 'Wird nachgeliefert. Wer fällt, fällt länger.' },
-  { id: 'zahltag', name: 'Zahltag', brief: 'Doppelte Beute. Der Gegner hat davon gehört.' },
-  { id: 'amtshilfe', name: 'Amtshilfe', brief: 'Anträge laden doppelt so schnell.' },
+  { id: 'zahltag', name: 'Zahltag', brief: 'Doppelt so viele Kronkorken. Der Gegner hat davon gehört.' },
+  { id: 'amtshilfe', name: 'Amtshilfe', brief: 'Jeder gefundene Antrag gilt zweimal.' },
   { id: 'haftung', name: 'Haftungsausschluss', brief: 'Explosionen fallen 40 % größer aus. Alle.' },
   { id: 'doppelt', name: 'Doppelte Buchführung', brief: 'Jeder Angriff kommt zweimal.' },
   { id: 'ausflug', name: 'Betriebsausflug', brief: 'Eine zweite Feindfraktion ist mitgekommen.' },
@@ -140,18 +137,26 @@ export const difficulties = [
 export const ranks = ['Praktikant', 'Aushilfe', 'Aushilfe mit Schlüssel', 'Sachbearbeiter', 'Obersachbearbeiter', 'Teamleiter ohne Team', 'Amtsrat', 'Oberamtsrat', 'Schießbeauftragter', 'Brandschutzhelfer', 'Regierungsdirektor', 'Oberregierungsdirektor', 'Unterstaatssekretär', 'Held der Hausordnung', 'Taschengeneral', 'Frührentner (ehrenhalber)'];
 export const rankXp = (r: number) => Math.round(120 * r + 45 * r * r);
 
-export const upgrades = [
-  { id: 'kurze', name: 'Größeres Gläschen', desc: '+1 Kurzer pro Einsatz', max: 2, price: [50, 160] },
-  { id: 'granaten', name: 'Tiefere Hosentaschen', desc: '+1 Granate', max: 3, price: [40, 90, 200] },
-  { id: 'magazin', name: 'Klebeband', desc: 'Schneller nachladen (15 % je Stufe)', max: 3, price: [60, 130, 260] },
-  { id: 'panzer', name: 'Zweite Kartonschicht', desc: '+20 Lebenspunkte', max: 3, price: [70, 160, 300] },
-  { id: 'antrag', name: 'Kurzer Dienstweg', desc: 'Anträge laden 12 % schneller je Stufe', max: 3, price: [90, 190, 360] },
-  { id: 'nachruecker', name: 'Stellenplan erweitern', desc: '+1 Nachrücker pro Einsatz', max: 2, price: [120, 340] },
-  { id: 'kollege', name: 'Kollegenschulung', desc: 'Deine Kollegen treffen öfter. Vor allem andere.', max: 3, price: [60, 150, 300] },
+/** picked up in the middle of a mission, one of three at every promotion, gone afterwards */
+export interface Perk { id: string; name: string; desc: string; max: number; icon: string }
+export const perks: Perk[] = [
+  { id: 'schaden', name: 'Fettgedrucktes', desc: '+20 % Schaden mit jeder Waffe', max: 5, icon: 'bolt' },
+  { id: 'takt', name: 'Akkordarbeit', desc: 'Du schießt 15 % schneller', max: 4, icon: 'gun' },
+  { id: 'magazin', name: 'Klebeband', desc: '+30 % Magazin, schneller nachladen', max: 3, icon: 'reload' },
+  { id: 'durchschlag', name: 'Mit Durchschlag', desc: 'Kugeln gehen durch einen Gegner mehr', max: 2, icon: 'plane' },
+  { id: 'brand', name: 'Grillpate', desc: 'Manche Treffer zünden den Gegner an', max: 2, icon: 'flame' },
+  { id: 'panzer', name: 'Zweite Kartonschicht', desc: '+30 Leben, sofort geheilt', max: 3, icon: 'box' },
+  { id: 'kurze', name: 'Größeres Gläschen', desc: '+2 Kurze, sofort', max: 3, icon: 'stim' },
+  { id: 'granaten', name: 'Tiefere Hosentaschen', desc: '+1 Granate, Nachschub kommt schneller', max: 3, icon: 'nade' },
+  { id: 'wumms', name: 'Haftpflicht ruht', desc: 'Granaten und Anträge treffen 30 % härter', max: 3, icon: 'hail' },
+  { id: 'turnschuhe', name: 'Turnschuhe', desc: '+10 % Tempo, öfter hechten', max: 3, icon: 'dive' },
+  { id: 'kopierer', name: 'Kopierer', desc: 'Anträge bleiben manchmal in der Mappe', max: 2, icon: 'clip' },
+  { id: 'pfand', name: 'Pfandsammler', desc: 'Kronkorken fliegen von weit her zu dir', max: 1, icon: 'lens' },
+  { id: 'kollege', name: 'Kollegenschulung', desc: 'Kollegen treffen öfter. Vor allem andere.', max: 2, icon: 'boot' },
 ];
-export const capes = [
-  { id: 'rot', name: 'Karo Klassik', a: 0xd2352b, b: 0xf6f1e4, price: 0 }, { id: 'blau', name: 'Karo Nordsee', a: 0x2a5ab8, b: 0xf6f1e4, price: 30 }, { id: 'gruen', name: 'Karo Vereinsheim', a: 0x1f7a4a, b: 0xf2e6b8, price: 30 }, { id: 'warnung', name: 'Warnweste', a: 0xff7a12, b: 0xd8f23a, price: 80 }, { id: 'rosa', name: 'Durchschlag, rosa', a: 0xf49ab6, b: 0xfbe3ea, price: 80 }, { id: 'nacht', name: 'Beerdigung (schick)', a: 0x17181c, b: 0x3a3d46, price: 150 }, { id: 'gold', name: 'Tafelsilber, in Gold', a: 0xe0b23a, b: 0xfff0b8, price: 12 },
+export const capes: { id: string; name: string; a: number; b: number; rank?: number; medals?: number }[] = [
+  { id: 'rot', name: 'Karo Klassik', a: 0xd2352b, b: 0xf6f1e4, rank: 0 }, { id: 'blau', name: 'Karo Nordsee', a: 0x2a5ab8, b: 0xf6f1e4, rank: 1 }, { id: 'gruen', name: 'Karo Vereinsheim', a: 0x1f7a4a, b: 0xf2e6b8, rank: 2 }, { id: 'warnung', name: 'Warnweste', a: 0xff7a12, b: 0xd8f23a, rank: 3 }, { id: 'rosa', name: 'Durchschlag, rosa', a: 0xf49ab6, b: 0xfbe3ea, rank: 5 }, { id: 'nacht', name: 'Beerdigung (schick)', a: 0x17181c, b: 0x3a3d46, rank: 8 }, { id: 'gold', name: 'Tafelsilber, in Gold', a: 0xe0b23a, b: 0xfff0b8, medals: 8 },
 ];
-export const suits = [
-  { id: 'gruen', name: 'Vereinsgrün', suit: 0x46583c, plate: 0x2f7a4a, cap: 0xd9342b, capMark: 0xf4efe0, visor: 0xffa030, price: 0 }, { id: 'sand', name: 'Sandkasten', suit: 0x8a7350, plate: 0xd9b26a, cap: 0x2a5ab8, capMark: 0xf4efe0, visor: 0x7af0ff, price: 60 }, { id: 'winter', name: 'Tiefkühlware', suit: 0x8fa6b8, plate: 0xeef4f8, cap: 0x3a8ad4, capMark: 0xffffff, visor: 0xff6a5a, price: 90 }, { id: 'weihnacht', name: 'Bescherung', suit: 0x8a1f1f, plate: 0xc9281e, cap: 0xf4efe0, capMark: 0xc9281e, visor: 0xffe070, price: 120 }, { id: 'keller', name: 'Nachtschicht', suit: 0x24262e, plate: 0x3b3f4c, cap: 0x15161a, capMark: 0xb44aff, visor: 0xd06aff, price: 160 }, { id: 'gold', name: 'Goldener Handschlag', suit: 0x5a4a2a, plate: 0xe0b23a, cap: 0xf0c84a, capMark: 0x5a1f1f, visor: 0xffffff, price: 25 },
+export const suits: { id: string; name: string; suit: number; plate: number; cap: number; capMark: number; visor: number; rank?: number; medals?: number }[] = [
+  { id: 'gruen', name: 'Vereinsgrün', suit: 0x46583c, plate: 0x2f7a4a, cap: 0xd9342b, capMark: 0xf4efe0, visor: 0xffa030, rank: 0 }, { id: 'sand', name: 'Sandkasten', suit: 0x8a7350, plate: 0xd9b26a, cap: 0x2a5ab8, capMark: 0xf4efe0, visor: 0x7af0ff, rank: 1 }, { id: 'winter', name: 'Tiefkühlware', suit: 0x8fa6b8, plate: 0xeef4f8, cap: 0x3a8ad4, capMark: 0xffffff, visor: 0xff6a5a, rank: 2 }, { id: 'weihnacht', name: 'Bescherung', suit: 0x8a1f1f, plate: 0xc9281e, cap: 0xf4efe0, capMark: 0xc9281e, visor: 0xffe070, rank: 4 }, { id: 'keller', name: 'Nachtschicht', suit: 0x24262e, plate: 0x3b3f4c, cap: 0x15161a, capMark: 0xb44aff, visor: 0xd06aff, rank: 6 }, { id: 'gold', name: 'Goldener Handschlag', suit: 0x5a4a2a, plate: 0xe0b23a, cap: 0xf0c84a, capMark: 0x5a1f1f, visor: 0xffffff, medals: 12 },
 ];

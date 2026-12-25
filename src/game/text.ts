@@ -41,7 +41,7 @@ export const tips = [
   'Gartenzwerge bewegen sich nur, wenn niemand hinsieht. Genau wie das Bauamt.',
   'Gepanzerte Gegner haben hinten eine Schwachstelle. Wie die meisten Behörden.',
   'Nester schließt man mit Granaten. Ein freundliches Schreiben blieb ohne Wirkung.',
-  'Beute zählt nur, wenn Sie damit in den Bus steigen. Heldentod ist nicht pfandpflichtig.',
+  'Wer in den Bus steigt, behält seine Waffe. Wer liegen bleibt, vererbt sie.',
   'Der Bus wartet zwanzig Sekunden. Danach gilt der Auftrag als erfüllt und Sie als zu Fuß.',
   'Ein Kurzer heilt sofort. Fragen Sie nicht Ihren Arzt, er ist auch Pocketdiver.',
   'Der Hechtsprung schützt vor fast allem, außer vor der Landung.',
@@ -59,7 +59,9 @@ export const tips = [
   'Weichen Sie im letzten Moment aus, füllt sich Ihr Magazin von selbst. Die Rechtsabteilung prüft, wie.',
   'Gepanzerte Gegner, die gegen Hindernisse rennen, sind kurz ungeschützt. Stellen Sie sich also vor etwas Hartes.',
   'Kollegen dürfen ebenfalls Anträge stellen. Wohin, steht im Kleingedruckten.',
-  'In Kisten finden sich manchmal Waffen, manchmal Vollmachten und manchmal ein Ticken.',
+  'In Kisten finden sich Waffen, Anträge und manchmal ein Ticken.',
+  'Zweimal dieselbe Waffe ergibt eine bessere. Das Prinzip stammt aus der Verwaltung.',
+  'Kronkorken sind Fortbildungspunkte. Bitte nicht mit den Zähnen öffnen.',
   'Ein goldener Zwerg flieht mit Steuergeldern. Bitte sichern Sie das Geld. Den Zwerg nicht.',
 ];
 export const news = [
